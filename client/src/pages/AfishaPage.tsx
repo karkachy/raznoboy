@@ -9,6 +9,32 @@ import { ConcertCard } from '../components/ConcertCard';
 import type { Concert } from '../types';
 import { calendarLabel, filterConcerts, genres, splitByDate, today } from '../utils/concerts';
 
+export interface CatalogState {
+  events: Concert[] | null;
+  error: string;
+  retry: () => void;
+}
+
+const pageSize = 30;
+
+function ConcertList({ events, id }: { events: Concert[]; id?: string }) {
+  const [limit, setLimit] = useState(pageSize);
+  return (
+    <>
+      <div className="af-cards" id={id}>
+        {events.slice(0, limit).map((event) => (
+          <ConcertCard key={event.id} event={event} />
+        ))}
+      </div>
+      {events.length > limit && (
+        <button className="af-text-button af-more-cards" onClick={() => setLimit(limit + pageSize)}>
+          Показать ещё
+        </button>
+      )}
+    </>
+  );
+}
+
 export function AfishaPage() {
   const [events, setEvents] = useState<Concert[] | null>(null);
   const [error, setError] = useState('');
@@ -43,6 +69,17 @@ export function AfishaPage() {
     day,
   );
   const count = query.trim() ? selected.length : upcoming.length;
+  const hasFilters = Boolean(query.trim() || city || genre !== 'all' || date);
+  const filterKey = JSON.stringify([query, genre, city, date]);
+  function retry() {
+    setAttempt((n) => n + 1);
+  }
+  function resetFilters() {
+    setQuery('');
+    setGenre('all');
+    setCity('');
+    setDate(null);
+  }
   return (
     <div id="afisha-concept" className="af">
       <Header
@@ -77,7 +114,7 @@ export function AfishaPage() {
         {error ? (
           <p role="alert">
             {error}{' '}
-            <button className="af-text-button" onClick={() => setAttempt((n) => n + 1)}>
+            <button className="af-text-button" onClick={retry}>
               Повторить
             </button>
           </p>
@@ -107,15 +144,16 @@ export function AfishaPage() {
                   {count ? 'Событий: ' + count : ''}
                 </p>
               </div>
-              <div className="af-cards" id="af-cards">
-                {upcoming.map((e) => (
-                  <ConcertCard key={e.id} event={e} />
-                ))}
-              </div>
+              <ConcertList key={'upcoming:' + filterKey} events={upcoming} id="af-cards" />
               {!selected.length && (
-                <p className="af-empty">
-                  {date ? 'На эту дату событий не найдено.' : 'Событий по выбранным фильтрам нет.'}
-                </p>
+                <div className="af-empty">
+                  <p>{date ? 'На эту дату событий не найдено.' : 'Событий по выбранным фильтрам нет.'}</p>
+                  {hasFilters && (
+                    <button className="af-text-button af-reset-filters" onClick={resetFilters}>
+                      Сбросить фильтры
+                    </button>
+                  )}
+                </div>
               )}
               {archive.length > 0 && (
                 <div className="af-archive">
@@ -123,11 +161,7 @@ export function AfishaPage() {
                     <p className="af-empty">Ближайших событий пока нет.</p>
                   )}
                   <h2>Архив</h2>
-                  <div className="af-cards">
-                    {archive.map((e) => (
-                      <ConcertCard key={e.id} event={e} />
-                    ))}
-                  </div>
+                  <ConcertList key={'archive:' + filterKey} events={archive} />
                 </div>
               )}
             </section>
@@ -135,10 +169,10 @@ export function AfishaPage() {
         )}
       </main>
       <footer className="af-wrap af-footer">
-        <b aria-label="Разнобой">Raznoboy</b>
+        <img src="/art/brand-logo.webp" alt="Разнобой" width={540} height={248} />
         <span>Афиши и фотографии со страниц организаторов.</span>
       </footer>
-      {events && <Outlet context={events} />}
+      <Outlet context={{ events, error, retry } satisfies CatalogState} />
     </div>
   );
 }

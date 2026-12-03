@@ -1,6 +1,6 @@
 # Разнобой
 
-Музыкальная афиша с поиском, подборками, профилем, пользовательскими оценками и демонстрационной покупкой билетов. Клиент написан на React и TypeScript, сервер — на Node.js и Express. SQLite хранит каталог концертов, аккаунты, сессии, голоса и оформленные билеты.
+Музыкальная афиша с поиском, подборками, профилем, оценками, отзывами и демонстрационной покупкой билетов. Клиент написан на React и TypeScript, сервер — на Node.js и Express. SQLite хранит каталог концертов, аккаунты, сессии, голоса, отзывы и оформленные билеты.
 
 ## Локальный запуск
 
@@ -38,7 +38,38 @@ npm run dev
 
 Посмотреть базу в терминале: `npm run db` в папке `Server` (список таблиц) и `npm run db -- Tickets` (строки таблицы). Скрипт открывает базу только для чтения.
 
-Тесты запускаются в каждой папке отдельно: `npm test` в `Server/` и `npm test` в `client/`.
+## Сборки Web, Desktop и Android
+
+В трёх приложениях используется один React-интерфейс. Desktop открывает его в окне Electron, Android — в WebView с системной кнопкой «Назад». Сессии создаются отдельно, а билеты и профиль читаются из одной базы через Express.
+
+Собери интерфейс командой `npm run build:apps` в `client/`. Затем запусти Express из `Server/` в режиме, в котором он отдаёт и сборку, и API. Для этого на порту 5198 должен работать один сервер.
+
+```powershell
+$env:AFISHA_WEB_ROOT = (Resolve-Path ../client/dist).Path
+$env:AFISHA_HOST = '127.0.0.1'
+npm.cmd start
+```
+
+- **Web.** Открой [локальную афишу](http://127.0.0.1:5198/).
+- **Desktop.** В `desktop/` выполни `npm ci` и `npm start`. Для другого стенда задай `AFISHA_SITE_URL` в окружении перед запуском.
+- **Android.** Установи JDK 17 или новее, Android SDK 36 и Platform Tools. В `mobile/` выполни `./gradlew.bat assembleDebug`. Установи `app/build/outputs/apk/debug/app-debug.apk` на эмулятор через `adb install -r`. Адрес `10.0.2.2:5198` внутри эмулятора ведёт на запущенный на компьютере API. Для другого стенда передай `-PafishaSiteUrl=https://адрес-стенда` при сборке. Сборка для опубликованного сайта использует HTTPS.
+
+## Тесты и покрытие
+
+| Команда | Папка | Результат |
+|---|---|---|
+| `npm test` | `client/` или `Server/` | Запускает тесты выбранного приложения |
+| `npm run test:coverage` | `client/` | Печатает покрытие TypeScript и сохраняет HTML-отчёт в `client/coverage/index.html` |
+| `npm run test:coverage` | `Server/` | Печатает покрытие JavaScript и номера непройденных строк |
+| `npm run test:browser` | `client/` | Проверяет покупку, поиск, оценки и отзывы в Chromium |
+| `npm run test:qa` | `client/` | Запускает Vitest и Selenium, объединяет покрытые строки в `coverage/qa-summary.json` |
+| `npm run test:platforms` | `client/` | Проверяет один билет в Chromium, реальном окне Electron и Android WebView |
+
+Перед первым запуском Playwright выполни `npx playwright install chromium` в `client/`. Зависимости должны быть установлены в `client/` и `Server/`. На Windows Selenium использует Microsoft Edge. Если Selenium Manager не смог загрузить драйвер, задай `SE_DRIVER_PATH` с путём к совместимому `msedgedriver.exe`. Тесты поднимают сервер с временной SQLite.
+
+Для `test:platforms` сначала собери Web через `npm run build:apps` и Android через `./gradlew.bat assembleDebug "-PafishaSiteUrl=http://10.0.2.2:5229"`. Установи эту сборку на тестовый эмулятор и задай `AFISHA_ANDROID_SERIAL` по выводу `adb devices`. Установи зависимости `desktop/`. Сквозной тест сам поднимет API на порту 5229. Снимки трёх приложений сохраняются в `client/test-results/platforms/`.
+
+[Сценарии и цели в плане тестирования](docs/ПЗ%20-%20план%20тестирования.docx).
 
 ## Структура
 
@@ -50,6 +81,8 @@ npm run dev
 | `client/src/api.ts`, `types.ts` | Адрес сервера, HTTP-запросы к API и типы данных |
 | `client/src/auth/SessionContext.tsx` | Доступ к текущему пользователю, билетам и оценкам для компонентов |
 | `client/public/` | Готовые обложки, шрифты, текстура и видео для шапки |
+| `desktop/main.js` | Окно Electron, меню и профили хранения сессии |
+| `mobile/app/src/main/` | Android-приложение, WebView и навигация системной кнопкой |
 | `Server/index.js`, `Server/routes/` | Запуск Express и отдельные маршруты аккаунтов, концертов, билетов и оценок |
 | `Server/middleware/session.js` | Чтение cookie и проверка входа для закрытых операций |
 | `Server/middleware/cors.js` | Разрешение запросов от клиента с порта 5173 |
@@ -59,6 +92,8 @@ npm run dev
 | `Server/db/show.js` | Просмотр таблиц в терминале (`npm run db`) |
 | `Server/db/afisha.db` | **Сам файл базы SQLite.** Создаётся при первом запуске |
 | `resources/` | Оригиналы обложек, скрипт подготовки AVIF и сведения об авторах |
+| `Server/db/seeds/media.json` | Подборки фото и видео для карточек концертов с указанием источников |
+| `client/public/gallery/` | Фотографии и кадры из записей, которые открываются после афиши и плеера |
 
 ## API
 
@@ -68,11 +103,15 @@ npm run dev
 | `GET /api/session` | все | Текущий пользователь, его билеты и рейтинги |
 | `POST /api/accounts`, `POST /api/login`, `POST /api/logout` | все | Регистрация, вход, выход |
 | `PATCH /api/account` | вошедший | Изменить имя |
-| `POST /api/tickets/:eventId` | вошедший | Оформить билет |
+| `GET /api/tickets/:eventId/seats` | вошедший | Получить размеры тестового зала и список занятых мест |
+| `POST /api/tickets/:eventId` | вошедший | Оформить билет на выбранный ряд и место |
 | `DELETE /api/tickets/:number` | владелец билета | Вернуть билет до даты концерта |
 | `PUT /api/ratings/:eventId` | вошедший | Поставить или изменить оценку |
 | `DELETE /api/ratings/:eventId` | вошедший | Удалить свою оценку |
+| `GET /api/reviews/:eventId` | все | Отзывы к концерту |
+| `PUT /api/reviews/:eventId` | вошедший | Написать или изменить свой отзыв с оценкой |
+| `DELETE /api/reviews/:eventId` | вошедший | Удалить свой отзыв |
 
-При запуске `initializeDatabase()` заполняет каталог и десять исходных оценок на концерт. Собственные оценки и билеты сохраняются между запусками.
+При запуске `initializeDatabase()` заполняет каталог и десять исходных оценок на концерт. Отзывы, оценки и билеты сохраняются между запусками. Отзыв показывает текущую оценку автора. В тестовом зале 6 рядов по 8 мест с отдельной занятостью для каждого концерта. Возврат билета освобождает место.
 
 [Памятка для защиты](Клиентская%20часть%20-%20к%20защите.md)

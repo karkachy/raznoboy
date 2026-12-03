@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useRef, type ReactNode } from 'react';
 import { paths } from '../routes/paths';
 
-export function PageDialog({ title, children }: { title: string; children: ReactNode }) {
+export function PageDialog({ title, children, backdrop }: { title: string; children: ReactNode; backdrop?: ReactNode }) {
   const navigate = useNavigate();
   const previous = useRef(document.activeElement);
   return (
@@ -24,6 +24,7 @@ export function PageDialog({ title, children }: { title: string; children: React
               previous.current.focus({ preventScroll: true });
           }}
         >
+          {backdrop}
           <div className="af-head">
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Close className="af-icon" aria-label="Закрыть">

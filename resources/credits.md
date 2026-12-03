@@ -1,5 +1,7 @@
 # Афиши и фотографии «Разнобоя»
 
+Текстура голографических звёзд вырезана из фотографии серебристой плёнки [Prateado Caquinhos, JM Embalagens](https://www.jmembalagensparafestas.com.br/produtos/vinil-adesivo-holografico-para-impressao-modelo-prateado-caquinhos-pacote-com-05-folhas/).
+
 Фон шапки собран из трёх фрагментов съёмки лавовых ламп. Фрагменты кадрированы, перекрашены в лаймовый, обработаны свечением и интерполированы до 60 кадров/с. [A Lava Lamp on a Dark Room, Javon Swaby](https://www.pexels.com/video/a-lava-lamp-on-a-dark-room-9113217/) · [Close-up of a Lava Lamp, Javon Swaby](https://www.pexels.com/video/close-up-of-a-lava-lamp-9113173/) · [Close-Up View of Liquid Material Inside a Lava Lamp, Anthony](https://www.pexels.com/video/close-up-view-of-liquid-material-inside-a-lava-lamp-2006729/).
 
 - [Rêves Tour X Unité.22 (Marseille)](https://shotgun.live/fr/events/unite22xrevestour2026) — афиша Unité.22 и Rêves Partys.
@@ -25,4 +27,10 @@
 
 Исходные обложки находятся в `resources/originals`, версии для браузера — в `client/public/posters`. Скрипт `resources/prepare-covers.py` обновляет AVIF при замене оригинала.
 
-Логотип Raznoboy набран [Metamorphose Requiem](https://www.dafont.com/metamorphose-requiem.font), заголовки — [JMH Typewriter Bold](https://www.dafont.com/jmh-typewriter.font), основной текст — [Modern Typewriter](https://www.dafont.com/modern-typewriter.font). Файлы с условиями авторов находятся в папке `client/public/fonts`. Шрифты используются в личном учебном проекте.
+Источники фотографий и кадров для слайдов указаны под каждым изображением в карточке и сохранены в [каталоге медиа](../Server/db/seeds/media.json). Фото Skrillex снято Weekly Dig и опубликовано на [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SkrillexLive.jpg) под лицензией [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Фото Slowdive снято ManoSolo13241324 и опубликовано на [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Slowdive_2025.jpg) на условиях [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Обе фотографии уменьшены и сохранены в AVIF.
+
+Фотографии Луи Зонга и Рамина Джавади уменьшены и перекодированы в AVIF. Фото Луи Зонга сняла Bea Phi, версия AVIF распространяется под лицензией [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Оригинал](https://commons.wikimedia.org/wiki/File:Louie_Zong_at_the_2025_Sundance_Film_Festival.jpg)
+
+Фото Рамина Джавади снял Gage Skidmore, версия AVIF распространяется под лицензией [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Оригинал](https://commons.wikimedia.org/wiki/File:Ramin_Djawadi_performing_by_Gage_Skidmore.jpg)
+
+Логотип нарисован автором проекта. Заголовки набраны [JMH Typewriter Bold](https://www.dafont.com/jmh-typewriter.font), основной текст — [Modern Typewriter](https://www.dafont.com/modern-typewriter.font). Условия авторов веб-шрифтов приведены в папке `client/public/fonts`. Шрифты используются в личном учебном проекте.

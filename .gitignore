@@ -1,5 +1,8 @@
 node_modules/
 dist/
+coverage/
+playwright-report/
+test-results/
 bin/
 obj/
 App_Data/
@@ -10,3 +13,7 @@ Server/logs/
 .env
 *.user
 .vs/
+mobile/.gradle/
+mobile/local.properties
+mobile/build/
+mobile/app/build/

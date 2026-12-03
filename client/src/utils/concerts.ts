@@ -14,8 +14,11 @@ export function calendarLabel(day: string, options: Intl.DateTimeFormatOptions) 
     new Date(day + 'T12:00:00Z'),
   );
 }
+const eventDateFormat = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
 export function dateLabel(event: { date: string; dateLabel?: string | null }) {
-  return event.dateLabel || calendarLabel(event.date, { day: 'numeric', month: 'long', year: 'numeric' });
+  return event.dateLabel || eventDateFormat.format(new Date(event.date + 'T12:00:00Z'));
 }
 export function calendarDays(first: string) {
   const date = new Date(first + 'T12:00:00Z');
@@ -39,6 +42,7 @@ export function filterConcerts(events: Concert[], query: string, genre: string, 
   return events.filter((event) => {
     if (city && event.city !== city) return false;
     if (genre !== 'all' && event.genre !== genre) return false;
+    if (!words.length) return true;
     const searchable = normalize([event.title, event.kind, event.place, event.artist, event.city].join(' '));
     return words.every((word) => searchable.includes(word));
   });
@@ -50,3 +54,22 @@ export function splitByDate(events: Concert[], day: string) {
 }
 export const formatRating = (value: number) =>
   value.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+const ratingScale = [
+  { score: 1.4, color: '#ff5664' },
+  { score: 2, color: '#ff974a' },
+  { score: 3, color: '#ffd051' },
+  { score: 4, color: '#e9f461' },
+  { score: 4.65, color: '#d6fb63' },
+];
+
+export function ratingColor(score: number) {
+  const next = ratingScale.findIndex((point) => point.score > score);
+  if (next === 0) return ratingScale[0].color;
+  if (next === -1) return ratingScale[ratingScale.length - 1].color;
+
+  const lower = ratingScale[next - 1];
+  const upper = ratingScale[next];
+  const weight = (upper.score - score) / (upper.score - lower.score) * 100;
+  return `color-mix(in srgb, ${lower.color} ${weight.toFixed(1)}%, ${upper.color})`;
+}

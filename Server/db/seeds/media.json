@@ -1,0 +1,459 @@
+{
+  "reves-marseille": {
+    "video": {
+      "id": "k2QsbQb1mmw",
+      "title": "Rêves Party 14",
+      "note": "Другая вечеринка Rêves с Lorenzi, Yume и Notinbed"
+    },
+    "photos": [
+      {
+        "src": "/gallery/reves-marseille-1.avif",
+        "credit": "На сцене Rêves Party 14 · кадр из записи Rêves",
+        "source": "https://www.youtube.com/watch?v=k2QsbQb1mmw"
+      },
+      {
+        "src": "/gallery/reves-marseille-2.avif",
+        "credit": "За сценой Rêves Party 14 · кадр из записи Rêves",
+        "source": "https://www.youtube.com/watch?v=k2QsbQb1mmw"
+      }
+    ]
+  },
+  "reves-rennes": {
+    "video": {
+      "id": "6o2Lhk30UWk",
+      "title": "Realo & Deelee S — Lay Back",
+      "note": "Клип участников лайнапа Rennes X Super8"
+    },
+    "photos": [
+      {
+        "src": "/gallery/reves-rennes-1.avif",
+        "credit": "Realo на концерте · Nouvelle Vague",
+        "source": "https://nouvelle-vague.com/live/realo/"
+      },
+      {
+        "src": "/gallery/reves-rennes-2.avif",
+        "credit": "Промофото Realo · N Production",
+        "source": "https://n-prod.com/realo.html"
+      }
+    ]
+  },
+  "machine": {
+    "video": {
+      "id": "YBlLa_im4tw",
+      "title": "Machine Girl — Live at Bi Nuu",
+      "note": "Полный сет · Берлин, 2026"
+    },
+    "photos": [
+      {
+        "src": "/gallery/machine-1.avif",
+        "credit": "Machine Girl в Bi Nuu · кадр из концертной записи",
+        "source": "https://www.youtube.com/watch?v=YBlLa_im4tw"
+      },
+      {
+        "src": "/gallery/machine-2.avif",
+        "credit": "На сцене Bi Nuu · кадр из концертной записи",
+        "source": "https://www.youtube.com/watch?v=YBlLa_im4tw"
+      }
+    ]
+  },
+  "respighi": {
+    "video": {
+      "id": "kBNUXa-Od-A",
+      "title": "Респиги — «Сосны Рима»",
+      "note": "То же произведение · Роттердамский филармонический оркестр, Даля Стасевская"
+    },
+    "photos": [
+      {
+        "src": "/gallery/respighi-1.avif",
+        "credit": "«Сосны Рима» в исполнении Роттердамского филармонического оркестра · кадр из концерта",
+        "source": "https://www.youtube.com/watch?v=kBNUXa-Od-A"
+      },
+      {
+        "src": "/gallery/respighi-2.avif",
+        "credit": "Оркестр на исполнении «Сосен Рима» · кадр записи Роттердамской филармонии",
+        "source": "https://www.youtube.com/watch?v=kBNUXa-Od-A"
+      }
+    ]
+  },
+  "explity": {
+    "video": {
+      "id": "C6O-3-Fh228",
+      "title": "Claude Murder — Rinse France",
+      "note": "Хардкор-сет участника DJ Duel"
+    },
+    "photos": [
+      {
+        "src": "/gallery/explity-1.avif",
+        "credit": "Claude Murder на Rinse France · кадр из сета",
+        "source": "https://www.youtube.com/watch?v=C6O-3-Fh228"
+      },
+      {
+        "src": "/gallery/explity-2.avif",
+        "credit": "TTristana и Claude Murder в студии · кадр Rinse France",
+        "source": "https://www.youtube.com/watch?v=C6O-3-Fh228"
+      }
+    ]
+  },
+  "skrillex": {
+    "video": {
+      "id": "hb0XLX0b4Y4",
+      "title": "Skrillex — Quest for Fire Basement Set",
+      "note": "Живой сет с официального канала Skrillex"
+    },
+    "photos": [
+      {
+        "src": "/gallery/skrillex-1.avif",
+        "credit": "Skrillex на сцене · Weekly Dig, CC BY 2.0",
+        "source": "https://commons.wikimedia.org/wiki/File:SkrillexLive.jpg"
+      },
+      {
+        "src": "/gallery/skrillex-2.avif",
+        "credit": "Площадка Red Rocks в день концерта · кадр записи EXXO",
+        "source": "https://www.youtube.com/watch?v=izQpTGj2THk"
+      }
+    ]
+  },
+  "berlioz": {
+    "video": {
+      "id": "T35AO-rGjZ4",
+      "title": "Берлиоз — «Детство Христа»",
+      "note": "Запись оратории · Сен-Дени, Джеймс Конлон"
+    },
+    "photos": [
+      {
+        "src": "/gallery/berlioz-1.avif",
+        "credit": "Портрет Максима Паскаля · фото Николая Лунда, Rundfunkchor Berlin",
+        "source": "https://www.rundfunkchor-berlin.de/en/concerts/berlioz-enfance-du-christ/"
+      },
+      {
+        "src": "/gallery/berlioz-2.avif",
+        "credit": "Хор на исполнении «Детства Христа» в Сен-Дени · кадр medici.tv",
+        "source": "https://www.youtube.com/watch?v=T35AO-rGjZ4"
+      }
+    ]
+  },
+  "polar": {
+    "video": {
+      "id": "MN1YhlRJOx0",
+      "title": "Kangding Ray — Boiler Room Berlin",
+      "note": "Живой сет одного из участников Polar Vortex"
+    },
+    "photos": [
+      {
+        "src": "/gallery/polar-1.avif",
+        "credit": "Kangding Ray в Берлине · кадр Boiler Room",
+        "source": "https://www.youtube.com/watch?v=MN1YhlRJOx0"
+      },
+      {
+        "src": "/gallery/polar-2.avif",
+        "credit": "Публика и пульт на сете Kangding Ray · кадр Boiler Room",
+        "source": "https://www.youtube.com/watch?v=MN1YhlRJOx0"
+      }
+    ]
+  },
+  "smokey": {
+    "video": {
+      "id": "djcrYBbwV-Y",
+      "title": "DJ Smokey — legalizenukes",
+      "note": "Трек DJ Smokey из каталога YouTube Music"
+    },
+    "photos": [
+      {
+        "src": "/gallery/smokey-1.avif",
+        "credit": "DJ Smokey за пультом в Лос-Анджелесе · кадр Boiler Room",
+        "source": "https://www.youtube.com/watch?v=APe7fhdkp9Q"
+      },
+      {
+        "src": "/gallery/smokey-2.avif",
+        "credit": "Публика сета DJ Smokey в Лос-Анджелесе · кадр Boiler Room",
+        "source": "https://www.youtube.com/watch?v=APe7fhdkp9Q"
+      }
+    ]
+  },
+  "cello": {
+    "video": {
+      "id": "QL5j0vkhQ5c",
+      "title": "Алиса Вайлерстайн — Сарабанда из сюиты № 3",
+      "note": "Сюита Баха из программы · живое исполнение"
+    },
+    "photos": [
+      {
+        "src": "/gallery/cello-1.avif",
+        "credit": "Алиса Вайлерстайн на сцене · кадр записи Франкфуртского радиооркестра",
+        "source": "https://www.youtube.com/watch?v=QL5j0vkhQ5c"
+      },
+      {
+        "src": "/gallery/cello-2.avif",
+        "credit": "Алиса Вайлерстайн во время исполнения · кадр записи Франкфуртского радиооркестра",
+        "source": "https://www.youtube.com/watch?v=QL5j0vkhQ5c"
+      }
+    ]
+  },
+  "soenda": {
+    "video": {
+      "id": "PAEwXkzVyEw",
+      "title": "Benwal — Boiler Room x Glitch Festival",
+      "note": "Живой сет участника Soenda Indoor · Glitch Festival, 2025"
+    },
+    "photos": [
+      {
+        "src": "/gallery/soenda-1.avif",
+        "credit": "MALUGI в Амстердаме · кадр из выступления на ADE",
+        "source": "https://www.youtube.com/watch?v=exrpU3_NlAs"
+      },
+      {
+        "src": "/gallery/soenda-2.avif",
+        "credit": "MALUGI за пультом · кадр из выступления на ADE",
+        "source": "https://www.youtube.com/watch?v=exrpU3_NlAs"
+      }
+    ]
+  },
+  "reich": {
+    "video": {
+      "id": "kKO3IcvdWUQ",
+      "title": "Steve Reich: Music for 18 Musicians",
+      "note": "То же произведение · живое исполнение Bang on a Can All-Stars & Friends"
+    },
+    "photos": [
+      {
+        "src": "/gallery/reich-1.avif",
+        "credit": "Инструменты ансамбля на сцене · кадр The Glasshouse",
+        "source": "https://www.youtube.com/watch?v=qWvf9JLBoq4"
+      },
+      {
+        "src": "/gallery/reich-2.avif",
+        "credit": "Музыканты ансамбля Колина Карри · кадр The Glasshouse",
+        "source": "https://www.youtube.com/watch?v=qWvf9JLBoq4"
+      }
+    ]
+  },
+  "venjent": {
+    "video": {
+      "id": "Zm8fmUcPpHI",
+      "title": "Venjent — Scala, London",
+      "note": "Концерт с живой группой из тура Venjent"
+    },
+    "photos": [
+      {
+        "src": "/gallery/venjent-1.avif",
+        "credit": "Venjent и публика в Scala · кадр из записи концерта",
+        "source": "https://www.youtube.com/watch?v=Zm8fmUcPpHI"
+      },
+      {
+        "src": "/gallery/venjent-2.avif",
+        "credit": "Сцена тура Venjent · фото со страницы артиста",
+        "source": "https://www.venjent.com/live-band-tour"
+      }
+    ]
+  },
+  "magnificat": {
+    "video": {
+      "id": "EsUWG2axB3w",
+      "title": "Бах — Magnificat BWV 243",
+      "note": "Netherlands Bach Society · дирижёр Йос ван Велдховен"
+    },
+    "photos": [
+      {
+        "src": "/gallery/magnificat-1.avif",
+        "credit": "Исполнение Magnificat · кадр Netherlands Bach Society",
+        "source": "https://www.youtube.com/watch?v=EsUWG2axB3w"
+      },
+      {
+        "src": "/gallery/magnificat-2.avif",
+        "credit": "Дирижёр Йос ван Велдховен · кадр Netherlands Bach Society",
+        "source": "https://www.youtube.com/watch?v=EsUWG2axB3w"
+      }
+    ]
+  },
+  "igloofest": {
+    "video": {
+      "id": "NHkRgjfLc64",
+      "title": "Kaytranada — Boiler Room: Montréal",
+      "note": "Сет Kaytranada в Монреале"
+    },
+    "photos": [
+      {
+        "src": "/gallery/igloofest-1.avif",
+        "credit": "Kaytranada за пультом в Монреале · кадр Boiler Room",
+        "source": "https://www.youtube.com/watch?v=NHkRgjfLc64"
+      },
+      {
+        "src": "/gallery/igloofest-2.avif",
+        "credit": "Промофото Kaytranada · со страницы Igloofest",
+        "source": "https://igloofest.ca/en/events/2027-jeudi-14-janvier"
+      }
+    ]
+  },
+  "witcher": {
+    "video": {
+      "id": "rdO1CakFU9A",
+      "title": "One year of The Witcher in Concert",
+      "note": "Монтаж с живых выступлений официального тура"
+    },
+    "photos": [
+      {
+        "src": "/gallery/witcher-1.avif",
+        "credit": "Оркестр и экран · фото CD PROJEKT RED из галереи тура",
+        "source": "https://www.thewitcher.com/us/en/concert"
+      },
+      {
+        "src": "/gallery/witcher-2.avif",
+        "credit": "Музыкант на сцене · фото CD PROJEKT RED из галереи тура",
+        "source": "https://www.thewitcher.com/us/en/concert"
+      }
+    ]
+  },
+  "nier": {
+    "video": {
+      "id": "Xtva6obHiPs",
+      "title": "NieR:Orchestra Concert 12026 [YoRHa]",
+      "note": "Официальное видео тура"
+    },
+    "photos": [
+      {
+        "src": "/gallery/nier-1.avif",
+        "credit": "Оркестр NieR · фото из галереи тура",
+        "source": "https://www.nierconcert.com/12026/los-angeles"
+      },
+      {
+        "src": "/gallery/nier-2.avif",
+        "credit": "Портрет Эми Эванс · материалы тура NieR",
+        "source": "https://www.nierconcert.com/12026/los-angeles"
+      }
+    ]
+  },
+  "garden": {
+    "video": {
+      "id": "c1NNCnwK9i0",
+      "title": "The Blasting Company — Over the Garden Wall",
+      "note": "Песни из мультсериала · юбилейный концерт в Lodge Room"
+    },
+    "photos": [
+      {
+        "src": "/gallery/garden-1.avif",
+        "credit": "The Blasting Company на сцене Lodge Room · кадр из записи концерта",
+        "source": "https://www.youtube.com/watch?v=c1NNCnwK9i0"
+      },
+      {
+        "src": "/gallery/garden-2.avif",
+        "credit": "Выступление в Lodge Room · кадр из записи юбилейного концерта",
+        "source": "https://www.youtube.com/watch?v=c1NNCnwK9i0"
+      }
+    ]
+  },
+  "blib": {
+    "video": {
+      "id": "KSIeaxqwEVI",
+      "title": "Worthikids — Friends In Low Places",
+      "note": "Оригинальная запись песни из сет-листа"
+    },
+    "photos": [
+      {
+        "src": "/gallery/blib-1.avif",
+        "credit": "Брайан Дэвид Гилберт, участник концерта · фото с сайта артиста",
+        "source": "https://www.briandavidgilbert.com/"
+      },
+      {
+        "src": "/gallery/blib-2.avif",
+        "credit": "Луи Зонг, участник концерта · Bea Phi, CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Louie_Zong_at_the_2025_Sundance_Film_Festival.jpg"
+      }
+    ]
+  },
+  "thrones": {
+    "video": {
+      "id": "cLhunpRdc9g",
+      "title": "Game of Thrones — Live Concert Experience",
+      "note": "Запись с концерта в Hollywood Bowl · 2019"
+    },
+    "photos": [
+      {
+        "src": "/gallery/thrones-1.avif",
+        "credit": "Сцена Hollywood Bowl · кадр с концерта 2019 года",
+        "source": "https://www.youtube.com/watch?v=cLhunpRdc9g"
+      },
+      {
+        "src": "/gallery/thrones-2.avif",
+        "credit": "Рамин Джавади играет Light of the Seven в Финиксе · Gage Skidmore, CC BY-SA 3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Ramin_Djawadi_performing_by_Gage_Skidmore.jpg"
+      }
+    ]
+  },
+  "shoegazer": {
+    "video": {
+      "id": "gwgq-IWtcPE",
+      "title": "Slowdive — Live on KEXP",
+      "note": "Живое выступление Slowdive"
+    },
+    "photos": [
+      {
+        "src": "/gallery/shoegazer-1.avif",
+        "credit": "Slowdive на сцене · ManoSolo13241324, CC0",
+        "source": "https://commons.wikimedia.org/wiki/File:Slowdive_2025.jpg"
+      },
+      {
+        "src": "/gallery/shoegazer-2.avif",
+        "credit": "Рэйчел Госвелл на выступлении · кадр KEXP",
+        "source": "https://www.youtube.com/watch?v=gwgq-IWtcPE"
+      }
+    ]
+  },
+  "crystallize": {
+    "video": {
+      "id": "oYPm4JONg88",
+      "title": "Tokyo Shoegazer — Remains Tour",
+      "note": "Полный концерт Tokyo Shoegazer · Сеул, 2026"
+    },
+    "photos": [
+      {
+        "src": "/gallery/crystallize-1.avif",
+        "credit": "Tokyo Shoegazer в Сеуле · кадр концерта Remains Tour",
+        "source": "https://www.youtube.com/watch?v=oYPm4JONg88"
+      },
+      {
+        "src": "/gallery/crystallize-2.avif",
+        "credit": "Оформление сцены Tokyo Shoegazer в Сеуле · кадр концерта Remains Tour",
+        "source": "https://www.youtube.com/watch?v=oYPm4JONg88"
+      }
+    ]
+  },
+  "shadow": {
+    "video": {
+      "id": "gP0eyFX1u_k",
+      "title": "Shadow Wizard Money Gang — song1385728362894058190285723",
+      "note": "Трек с канала коллектива"
+    },
+    "photos": [
+      {
+        "src": "/gallery/shadow-1.avif",
+        "credit": "Shadow Wizards в Монреале · фото sabukaru",
+        "source": "https://sabukaru.online/articles/casting-spells-in-montral-sabukaru-meets-the-shadow-wizards"
+      },
+      {
+        "src": "/gallery/shadow-2.avif",
+        "credit": "Участники Shadow Wizards · фото sabukaru",
+        "source": "https://sabukaru.online/articles/casting-spells-in-montral-sabukaru-meets-the-shadow-wizards"
+      }
+    ]
+  },
+  "sonar": {
+    "video": {
+      "id": "PLB7cpg_1OYLTdt8fSjZ6UrGivU-By0iiD",
+      "title": "Sónar 2025 — Highlights",
+      "note": "Официальная подборка выступлений с фестиваля",
+      "playlist": true
+    },
+    "photos": [
+      {
+        "src": "/gallery/sonar-1.avif",
+        "credit": "BICEP в SonarClub · фото Ариэля Мартини, Sónar 2025",
+        "source": "https://storage.googleapis.com/pro-cms-bucket/7376_Sonar_Club_Bicep_Martini_Ariel_20250613_80ce6d00e6/7376_Sonar_Club_Bicep_Martini_Ariel_20250613_80ce6d00e6.jpg"
+      },
+      {
+        "src": "/gallery/sonar-2.avif",
+        "credit": "Сцена SonarClub · фото Нереи Коль, Sónar 2025",
+        "source": "https://storage.googleapis.com/pro-cms-bucket/SONARCLUB_LASER_Nerea_Coll_20250614_R527001_a0980622bc/SONARCLUB_LASER_Nerea_Coll_20250614_R527001_a0980622bc.jpg"
+      }
+    ]
+  }
+}

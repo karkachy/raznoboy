@@ -5,6 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const tempRoot = path.resolve(tmpdir());
 let directory, db, server, baseUrl;
@@ -12,15 +14,16 @@ let directory, db, server, baseUrl;
 before(async () => {
   directory = mkdtempSync(path.join(tempRoot, 'raznoboy-test-'));
   process.env.AFISHA_DATA_DIR = directory;
+  process.env.PORT = '0';
+  process.env.CLIENT_ORIGIN = 'http://localhost:5173';
   // Импорт открывает SQLite, поэтому каталог задаётся заранее.
   ({ db } = await import('../db/connection.js'));
-  const { app } = await import('../app.js');
+  ({ server } = await import('../index.js'));
+  if (!server.listening) await once(server, 'listening');
   const setDate = db.prepare('UPDATE EventDetails SET date=? WHERE Id=?');
   assert.equal(setDate.run('2999-11-20', 'witcher').changes, 1);
   assert.equal(setDate.run('2000-05-13', 'skrillex').changes, 1);
-  server = app.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  baseUrl = 'http://127.0.0.1:' + server.address().port + '/api';
+  baseUrl = 'http://localhost:' + server.address().port + '/api';
 });
 
 after(async () => {
@@ -73,10 +76,91 @@ test('гость может читать каталог, для покупки �
   await request('PUT', '/ratings/witcher', { body: { score: 5 }, status: 401 });
 });
 
+test('у каждого концерта есть видео и фотографии, которые клиент может загрузить', async () => {
+  const { data } = await request('GET', '/events');
+  for (const event of data) {
+    const { video, photos } = event.media;
+    assert.match(video.id, video.playlist ? /^[\w-]{20,}$/ : /^[\w-]{11}$/);
+    assert.ok(video.title && video.note);
+    assert.ok(photos.length >= 2, event.title);
+    for (const photo of photos) {
+      assert.match(photo.src, /^\/gallery\/[a-z0-9-]+\.avif$/);
+      assert.ok(photo.credit);
+      assert.equal(new URL(photo.source).protocol, 'https:');
+      const asset = new URL('../../client/public' + photo.src, import.meta.url);
+      assert.ok(readFileSync(asset).length > 0);
+    }
+  }
+});
+
+test('отзыв со звёздами читают все, изменить и удалить можно только собственный', async () => {
+  const route = '/reviews/witcher';
+  const body = { body: '  Сильное исполнение.\nОсобенно понравились струнные.  ' };
+  assert.deepEqual((await request('GET', route)).data, []);
+  await request('PUT', route, { body, status: 401 });
+  await request('DELETE', route, { status: 401 });
+
+  const cookie = await register('review-author');
+  for (const invalidText of ['   ', 'x'.repeat(1001), 'текст\u0000после', 12]) {
+    await request('PUT', route, { cookie, body: { body: invalidText }, status: 400 });
+  }
+  await request('GET', '/reviews/missing-event', { status: 404 });
+  await request('PUT', route, { cookie, body: { ...body, score: 6 }, status: 400 });
+  const first = (await request('PUT', route, { cookie, body: { ...body, score: 4 } })).data;
+  assert.equal(first.length, 1);
+  assert.deepEqual(first[0], {
+    id: first[0].id,
+    author: 'Аня',
+    body: body.body.trim(),
+    updatedAt: first[0].updatedAt,
+    mine: true,
+    score: 4,
+  });
+  const publicReviews = [{ ...first[0], mine: false }];
+  assert.deepEqual((await request('GET', route)).data, publicReviews);
+  assert.deepEqual((await request('GET', '/reviews/machine')).data, []);
+
+  const other = await register('review-reader');
+  assert.deepEqual((await request('DELETE', route, { cookie: other })).data, publicReviews);
+  const updated = (await request('PUT', route, { cookie, body: { body: 'Пришёл бы ещё раз.', score: 5 } })).data;
+  assert.equal(updated.length, 1);
+  assert.equal(updated[0].id, first[0].id);
+  assert.equal(updated[0].body, 'Пришёл бы ещё раз.');
+  assert.equal(updated[0].score, 5);
+  const { data } = await request('GET', '/session', { cookie });
+  assert.equal(data.ratings.find((rating) => rating.eventId === 'witcher').count, 11);
+  await request('PUT', '/ratings/witcher', { cookie, body: { score: 2 } });
+  assert.equal((await request('GET', route)).data[0].score, 2);
+  await request('DELETE', '/ratings/witcher', { cookie });
+  assert.equal((await request('GET', route)).data[0].score, null);
+  assert.deepEqual((await request('DELETE', route, { cookie })).data, []);
+});
+
+test('отклоняет неполные данные и даёт зарегистрироваться с исправленными', async () => {
+  const body = credentials('validation');
+  for (const fields of [{ name: ' ' }, { email: 'wrong-email' }, { password: 'short' }]) {
+    await request('POST', '/accounts', { body: { ...body, ...fields }, status: 400 });
+  }
+  await request('POST', '/login', { body: { email: body.email }, status: 400 });
+  const cookie = await register('validation');
+  assert.deepEqual((await request('GET', '/session', { cookie })).data.user, { name: body.name });
+});
+
+test('консольный просмотр базы показывает таблицы, строки и ошибку неизвестной таблицы', () => {
+  const script = fileURLToPath(new URL('../db/show.js', import.meta.url));
+  const read = (...args) => execFileSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+  assert.match(read(), /EventDetails/);
+  assert.match(read('eventdetails'), /The Witcher in Concert/);
+  assert.throws(() => read('UnknownTable'), { status: 1, stdout: /Нет такой таблицы/ });
+});
+
 test('повтор подтверждения сохраняет номер, отдельная покупка выдаёт второй билет, другой аккаунт их не видит', async () => {
   const cookie = await register('buyer');
   const requestId = randomUUID();
-  const purchase = (key) => request('POST', '/tickets/witcher', { body: { requestId: key }, cookie });
+  const purchase = (key, number = 1) => request('POST', '/tickets/witcher', {
+    body: { requestId: key, seat: { row: 1, number } },
+    cookie,
+  });
   const [first, retry] = await Promise.all([purchase(requestId), purchase(requestId)]);
   assert.equal(first.data.tickets.length, 1);
   assert.deepEqual(retry.data.tickets, first.data.tickets);
@@ -84,8 +168,9 @@ test('повтор подтверждения сохраняет номер, о�
   assert.ok(ticket.number > 0);
   assert.equal(ticket.title, 'The Witcher in Concert');
   assert.equal(ticket.requestId, requestId);
+  assert.deepEqual(ticket.seat, { row: 1, number: 1 });
 
-  const second = await purchase(randomUUID());
+  const second = await purchase(randomUUID(), 2);
   assert.equal(second.data.tickets.length, 2);
   assert.equal(new Set(second.data.tickets.map((item) => item.number)).size, 2);
   await request('POST', '/logout', { cookie });
@@ -95,12 +180,45 @@ test('повтор подтверждения сохраняет номер, о�
   assert.deepEqual((await request('GET', '/session', { cookie: other })).data.tickets, []);
 });
 
+test('два зрителя не могут купить одно место, а возврат освобождает его для другой покупки', async () => {
+  const route = '/tickets/witcher';
+  const cookie = await register('seat-first');
+  const other = await register('seat-second');
+  const seat = { row: 3, number: 4 };
+  const buy = (session, requestedSeat) => fetch(baseUrl + route, {
+    method: 'POST',
+    headers: { Cookie: session, 'X-Afisha-Request': '1', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestId: randomUUID(), seat: requestedSeat }),
+  });
+  const before = (await request('GET', route + '/seats', { cookie })).data;
+  assert.equal(before.rowCount * before.seatsPerRow, 48);
+  assert.ok(!before.occupied.some((item) => item.row === seat.row && item.number === seat.number));
+
+  const attempts = await Promise.all([buy(cookie, seat), buy(other, seat)]);
+  assert.deepEqual(attempts.map((res) => res.status).sort(), [200, 409]);
+  const responses = await Promise.all(attempts.map((res) => res.json()));
+  const winner = attempts.findIndex((res) => res.ok);
+  const [owner, loser] = winner === 0 ? [cookie, other] : [other, cookie];
+  const ticket = responses[winner].tickets[0];
+  assert.deepEqual(ticket.seat, seat);
+  assert.deepEqual((await request('GET', '/session', { cookie: loser })).data.tickets, []);
+  assert.ok((await request('GET', route + '/seats', { cookie: loser })).data.occupied
+    .some((item) => item.row === seat.row && item.number === seat.number));
+
+  await request('DELETE', '/tickets/' + ticket.number, { cookie: owner });
+  const reissued = await buy(loser, seat);
+  assert.equal(reissued.status, 200);
+  assert.deepEqual((await reissued.json()).tickets[0].seat, seat);
+});
+
 test('для архивного, неизвестного концерта и некорректного ключа билет не создаётся', async () => {
   const cookie = await register('archive');
   const body = { requestId: randomUUID() };
   await request('POST', '/tickets/skrillex', { cookie, body, status: 409 });
   await request('POST', '/tickets/missing-event', { cookie, body, status: 404 });
   await request('POST', '/tickets/witcher', { cookie, body: { requestId: 'не UUID' }, status: 400 });
+  await request('POST', '/tickets/witcher', { cookie, body, status: 400 });
+  await request('POST', '/tickets/witcher', { cookie, body: { ...body, seat: { row: 7, number: 1 } }, status: 400 });
   assert.deepEqual((await request('GET', '/session', { cookie })).data.tickets, []);
 });
 
@@ -129,7 +247,9 @@ test('имя меняется только у вошедшего пользов�
 
 test('билет возвращает только владелец и только до даты концерта', async () => {
   const cookie = await register('refund');
-  const bought = await request('POST', '/tickets/witcher', { cookie, body: { requestId: randomUUID() } });
+  const bought = await request('POST', '/tickets/witcher', {
+    cookie, body: { requestId: randomUUID(), seat: { row: 2, number: 1 } },
+  });
   const number = bought.data.tickets[0].number;
   const stranger = await register('refund-stranger');
   await request('DELETE', '/tickets/' + number, { status: 401 });
@@ -211,7 +331,9 @@ test('клиент с другого порта получает разреше�
 
 test('номер возвращённого билета не выдаётся повторно', async () => {
   const cookie = await register('renumber');
-  const buy = async () => (await request('POST', '/tickets/witcher', { cookie, body: { requestId: randomUUID() } })).data.tickets;
+  const buy = async () => (await request('POST', '/tickets/witcher', {
+    cookie, body: { requestId: randomUUID(), seat: { row: 4, number: 1 } },
+  })).data.tickets;
   const [first] = await buy();
   await request('DELETE', '/tickets/' + first.number, { cookie });
   const [second] = await buy();

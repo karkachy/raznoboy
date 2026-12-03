@@ -24,7 +24,7 @@ describe('Поиск афиш', () => {
 
 describe('Даты', () => {
   it('оставляет сегодняшний концерт в ближайших и сортирует архив от нового к старому', () => {
-    const on = (date: string) => ({ ...concert, date });
+    const on = (date) => ({ ...concert, date });
     const yesterday = on('2026-11-19'), before = on('2026-11-10');
     const today = on('2026-11-20'), tomorrow = on('2026-11-21');
     expect(splitByDate([before, tomorrow, yesterday, today], today.date)).toEqual({

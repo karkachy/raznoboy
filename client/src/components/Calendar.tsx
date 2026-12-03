@@ -84,7 +84,7 @@ export function Calendar({
             >
               <small>{day === today ? 'Сегодня' : calendarLabel(day, { weekday: 'short' })}</small>
               <b>{Number(day.slice(-2))}</b>
-              <span aria-hidden="true">{weekend ? '•' : ''}</span>
+              <span aria-hidden="true">{weekend ? 'I' : ''}</span>
             </button>
           );
         })}

@@ -1,9 +1,9 @@
-import { Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useOutletContext, type Location } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { paths, signInFor } from './paths';
 import { useSession } from '../auth/SessionContext';
 import { PageDialog } from '../components/PageDialog';
-import { AfishaPage } from '../pages/AfishaPage';
+import { AfishaPage, type CatalogState } from '../pages/AfishaPage';
 import { ConcertPage } from '../pages/ConcertPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { AuthPage } from '../pages/AuthPage';
@@ -29,6 +29,24 @@ function Protected({ children }: { children: ReactNode }) {
     );
   return session.user ? children : <Navigate replace to={signInFor(location.pathname + location.hash)} />;
 }
+
+function CatalogOutlet() {
+  const { events, error, retry } = useOutletContext<CatalogState>();
+  if (events) return <Outlet context={events} />;
+  return (
+    <PageDialog title="Афиша">
+      {error ? (
+        <>
+          <p role="alert">{error}</p>
+          <button className="af-text-button" onClick={retry}>Повторить</button>
+        </>
+      ) : (
+        <p role="status">Загружаем афишу…</p>
+      )}
+    </PageDialog>
+  );
+}
+
 function HomeLink() {
   const query = new URLSearchParams(useLocation().search);
   const buy = query.get('buy'),
@@ -42,15 +60,19 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<AfishaPage />}>
         <Route index element={<HomeLink />} />
-        <Route path={paths.eventPattern} element={<ConcertPage />} />
+        <Route element={<CatalogOutlet />}>
+          <Route path={paths.eventPattern} element={<ConcertPage />} />
+        </Route>
         <Route
           path={paths.checkoutPattern}
           element={
             <Protected>
-              <CheckoutPage />
+              <CatalogOutlet />
             </Protected>
           }
-        />
+        >
+          <Route index element={<CheckoutPage />} />
+        </Route>
         <Route
           path={paths.profile}
           element={

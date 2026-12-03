@@ -1,4 +1,4 @@
-import type { Concert, Credentials, Session } from './types';
+import type { Concert, Credentials, Review, Seat, SeatMap, Session } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -59,11 +59,16 @@ export const api = {
   logout: () => request<Session>('/logout', 'POST', {}),
   rate: (id: string, score: number) =>
     request<Session>('/ratings/' + encodeURIComponent(id), 'PUT', { score }),
-  buy: (id: string, requestId: string) =>
-    request<Session>('/tickets/' + encodeURIComponent(id), 'POST', { requestId }),
+  seats: (id: string) => request<SeatMap>('/tickets/' + encodeURIComponent(id) + '/seats'),
+  buy: (id: string, requestId: string, seat: Seat) =>
+    request<Session>('/tickets/' + encodeURIComponent(id), 'POST', { requestId, seat }),
   rename: (name: string) => request<Session>('/account', 'PATCH', { name }),
   returnTicket: (number: number) => request<Session>('/tickets/' + number, 'DELETE'),
   unrate: (id: string) => request<Session>('/ratings/' + encodeURIComponent(id), 'DELETE'),
+  reviews: (id: string) => request<Review[]>('/reviews/' + encodeURIComponent(id)),
+  saveReview: (id: string, body: string, score: number) =>
+    request<Review[]>('/reviews/' + encodeURIComponent(id), 'PUT', { body, score }),
+  deleteReview: (id: string) => request<Review[]>('/reviews/' + encodeURIComponent(id), 'DELETE'),
 };
 export function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'Ошибка запроса.';

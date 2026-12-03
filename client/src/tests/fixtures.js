@@ -1,6 +1,4 @@
-import type { Concert } from '../types';
-
-export const concert: Concert = {
+export const concert = {
   id: 'witcher', title: 'The Witcher in Concert', genre: 'soundtrack',
   kind: 'Игровая музыка', artist: 'Percival', city: 'Эш-сюр-Альзетт',
   place: 'Rockhal', date: '2099-11-20', time: '20:00', dateLabel: null,

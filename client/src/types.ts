@@ -16,12 +16,34 @@ export interface Concert {
   coverPosition: string | null;
   credit: string;
   featured: boolean;
+  media?: ConcertMedia;
+}
+export interface ConcertMedia {
+  video: { id: string; title: string; note: string; playlist?: boolean };
+  photos: { src: string; credit: string; source: string }[];
 }
 export interface Rating {
   eventId: string;
   average: number;
   count: number;
   mine: number | null;
+}
+export interface Review {
+  id: number;
+  author: string;
+  body: string;
+  updatedAt: number;
+  mine: boolean;
+  score: number | null;
+}
+export interface Seat {
+  row: number;
+  number: number;
+}
+export interface SeatMap {
+  rowCount: number;
+  seatsPerRow: number;
+  occupied: Seat[];
 }
 export interface Ticket {
   number: number;
@@ -32,6 +54,7 @@ export interface Ticket {
   city: string;
   place: string;
   requestId: string;
+  seat: Seat | null;
 }
 export interface Session {
   user: { name: string } | null;

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../auth/SessionContext';
 import { api, ApiError, errorText } from '../api';
@@ -33,7 +33,7 @@ export function ProfilePage() {
   return (
     <PageDialog title="Профиль">
       <NameEditor key={session.user.name} name={session.user.name} />
-      {issued && <p role="status">Билет № {ticketNumber(state.issued)} оформлен.</p>}
+      {issued && <p className="af-ticket-issued" role="status">Билет № {ticketNumber(state.issued)} оформлен.</p>}
       <p role="status" className="af-form-message">
         {notice}
       </p>
@@ -142,7 +142,18 @@ function TicketRow({ ticket, onReturned }: { ticket: Ticket; onReturned: () => v
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const returnButton = useRef<HTMLButtonElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const refundable = ticket.date >= today();
+  useLayoutEffect(() => {
+    if (confirming) {
+      cancelButton.current?.focus();
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      returnButton.current?.focus();
+    }
+  }, [confirming]);
   async function confirmReturn() {
     if (busy) return;
     setBusy(true);
@@ -165,19 +176,32 @@ function TicketRow({ ticket, onReturned }: { ticket: Ticket; onReturned: () => v
       <p className="af-muted">
         {ticket.city} · {ticket.place}
       </p>
+      {ticket.seat && <p className="af-ticket-seat">Ряд {ticket.seat.row}, место {ticket.seat.number}</p>}
       {refundable &&
         (confirming ? (
           <div className="af-event-actions af-confirm" role="group" aria-label="Подтверждение возврата">
             <span>Вернуть билет?</span>
-            <button className="af-text-button" onClick={confirmReturn} disabled={busy}>
+            <button className="af-text-button" onClick={confirmReturn} aria-disabled={busy}>
               {busy ? 'Возвращаем…' : 'Да, вернуть'}
             </button>
-            <button className="af-text-button" onClick={() => setConfirming(false)} disabled={busy}>
+            <button
+              ref={cancelButton}
+              className="af-text-button"
+              onClick={() => { if (!busy) setConfirming(false); }}
+              aria-disabled={busy}
+            >
               Нет
             </button>
           </div>
         ) : (
-          <button className="af-text-button" onClick={() => setConfirming(true)}>
+          <button
+            ref={returnButton}
+            className="af-text-button"
+            onClick={() => {
+              restoreFocus.current = true;
+              setConfirming(true);
+            }}
+          >
             Вернуть билет
           </button>
         ))}

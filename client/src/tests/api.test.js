@@ -8,10 +8,11 @@ it('передаёт один POST с идентификатором оформ�
   const fetch = vi.fn().mockResolvedValue(Response.json(snapshot));
   vi.stubGlobal('fetch', fetch);
   const requestId = crypto.randomUUID();
-  expect(await api.buy('witcher', requestId)).toEqual(snapshot);
+  const seat = { row: 1, number: 4 };
+  expect(await api.buy('witcher', requestId, seat)).toEqual(snapshot);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch).toHaveBeenCalledWith('http://localhost:5198/api/tickets/witcher', expect.objectContaining({
-    method: 'POST', credentials: 'include', body: JSON.stringify({ requestId }),
+    method: 'POST', credentials: 'include', body: JSON.stringify({ requestId, seat }),
     headers: expect.objectContaining({ 'X-Afisha-Request': '1', 'Content-Type': 'application/json' }),
   }));
 });

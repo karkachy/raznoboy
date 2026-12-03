@@ -1,6 +1,6 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import { clientOrigin } from './config.js';
+import { clientOrigin, webRoot } from './config.js';
 import { initializeDatabase } from './db/seed.js';
 import { readSession } from './middleware/session.js';
 import { logRequests, writeLog } from './middleware/logger.js';
@@ -9,6 +9,8 @@ import { authRoutes } from './routes/auth.js';
 import { eventRoutes } from './routes/events.js';
 import { ticketRoutes } from './routes/tickets.js';
 import { ratingRoutes } from './routes/ratings.js';
+import { reviewRoutes } from './routes/reviews.js';
+import { mountWeb } from './web.js';
 
 initializeDatabase();
 export const app = express();
@@ -23,8 +25,10 @@ app.use('/api', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/ratings', ratingRoutes);
+app.use('/api/reviews', reviewRoutes);
 // Сайт открывается на клиенте, а сервер отвечает только данными.
-app.get('/', (req, res) => res.json({ message: 'Это сервер API. Сайт открывается на клиенте.', client: clientOrigin }));
+if (webRoot) mountWeb(app, webRoot);
+else app.get('/', (req, res) => res.json({ message: 'Это сервер API. Сайт открывается на клиенте.', client: clientOrigin }));
 app.use((req, res) => res.status(404).json({ error: 'Маршрут не найден.' }));
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);

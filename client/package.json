@@ -5,8 +5,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:apps": "tsc --noEmit && vite build --mode apps",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:browser": "playwright test",
+    "test:selenium": "node --test e2e/*.test.js",
+    "test:platforms": "node --test e2e/platforms.mjs",
+    "test:qa": "npm run test:coverage && npm run test:selenium && node e2e/coverage.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
@@ -15,12 +21,18 @@
     "react-router-dom": "^7.9.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^5.1.0",
+    "@vitest/coverage-v8": "4.1.12",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-instrument": "6.0.3",
+    "istanbul-lib-source-maps": "5.0.6",
     "jsdom": "^26.1.0",
+    "selenium-webdriver": "4.50.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.0",
     "vitest": "^4.1.12"

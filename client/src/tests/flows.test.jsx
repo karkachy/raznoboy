@@ -9,10 +9,9 @@ import { RatingPanel } from '../components/RatingPanel';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { paths } from '../routes/paths';
-import type { Session } from '../types';
 import { concert } from './fixtures';
 
-const initial: Session = {
+const initial = {
   user: { name: 'Аня' }, tickets: [],
   ratings: [{ eventId: concert.id, average: 4.8, count: 10, mine: null }],
 };
@@ -22,7 +21,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function openRating(session: Session) {
+function openRating(session) {
   vi.spyOn(api, 'session').mockResolvedValue(session);
   render(<MemoryRouter><SessionProvider><RatingPanel eventId={concert.id} /></SessionProvider></MemoryRouter>);
 }
@@ -30,12 +29,12 @@ function openRating(session: Session) {
 it('показывает гостю публичный рейтинг, заполняет пятую звезду на 80% и предлагает войти', async () => {
   openRating({ ...initial, user: null });
   await screen.findByText('4,8 / 5');
-  const stars = document.querySelectorAll<HTMLElement>('.af-rating-star');
+  const stars = document.querySelectorAll('.af-rating-star');
   expect(Array.from(stars, (star) => star.style.getPropertyValue('--fill'))).toEqual([
     '100%', '100%', '100%', '100%', '80%',
   ]);
   expect(screen.queryByRole('radio')).toBeNull();
-  const link = screen.getByRole('link', { name: 'Войти и оценить' }) as HTMLAnchorElement;
+  const link = screen.getByRole('link', { name: 'Войти и оценить' });
   expect(new URL(link.href).searchParams.get('next')).toBe('/events/witcher#rating');
 });
 
@@ -45,7 +44,7 @@ it('отправляет выбранную оценку один раз, выв
   const rate = vi.spyOn(api, 'rate').mockResolvedValue({
     ...initial, ratings: [{ eventId: concert.id, average: 4.5, count: 11, mine: 2 }],
   });
-  const save = await screen.findByRole<HTMLButtonElement>('button', { name: 'Сохранить оценку' });
+  const save = await screen.findByRole('button', { name: 'Сохранить оценку' });
   expect(save.disabled).toBe(true);
   await user.click(screen.getByRole('radio', { name: '2 из 5' }));
   await user.click(save);
@@ -53,15 +52,32 @@ it('отправляет выбранную оценку один раз, выв
   expect(rate).toHaveBeenCalledExactlyOnceWith(concert.id, 2);
   expect(screen.getByText('4,5 / 5')).toBeTruthy();
   expect(screen.getByText('Оценка зрителей · голосов: 11')).toBeTruthy();
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Изменить оценку' }).disabled).toBe(true);
+  expect(screen.getByRole('button', { name: 'Изменить оценку' }).disabled).toBe(true);
+});
+
+it('повторное нажатие первой звезды сбрасывает выбор при сохранённой оценке', async () => {
+  const user = userEvent.setup();
+  const remove = vi.spyOn(api, 'unrate');
+  openRating({ ...initial, ratings: [{ ...initial.ratings[0], mine: 5 }] });
+  const first = await screen.findByRole('radio', { name: '1 из 5' });
+
+  await user.click(first);
+  expect(first.checked).toBe(true);
+  await user.click(first);
+
+  expect(screen.getAllByRole('radio').some((star) => star.checked)).toBe(false);
+  expect(screen.getByRole('button', { name: 'Изменить оценку' }).disabled).toBe(true);
+  expect(remove).not.toHaveBeenCalled();
 });
 
 it('после ошибки повторяет то же оформление и показывает номер билета и концерт в профиле', async () => {
   const user = userEvent.setup();
   const session = vi.spyOn(api, 'session').mockResolvedValue(initial);
+  const seat = { row: 2, number: 4 };
+  vi.spyOn(api, 'seats').mockResolvedValue({ rowCount: 6, seatsPerRow: 8, occupied: [{ row: 2, number: 3 }] });
   const buy = vi.spyOn(api, 'buy').mockRejectedValueOnce(new Error('Нет связи с сервером.')).mockImplementation(
-    async (eventId, requestId) => {
-      const ticket = { ...concert, number: 7, eventId, requestId };
+    async (eventId, requestId, chosenSeat) => {
+      const ticket = { ...concert, number: 7, eventId, requestId, seat: chosenSeat };
       const purchased = { ...initial, tickets: [ticket] };
       session.mockResolvedValue(purchased);
       return purchased;
@@ -81,6 +97,9 @@ it('после ошибки повторяет то же оформление и
   );
 
   const confirm = await screen.findByRole('button', { name: 'Подтвердить покупку' });
+  expect(confirm.disabled).toBe(true);
+  expect((await screen.findByRole('button', { name: 'Ряд 2, место 3, занято' })).disabled).toBe(true);
+  await user.click(screen.getByRole('button', { name: 'Ряд 2, место 4' }));
   await user.click(confirm);
   await screen.findByText('Нет связи с сервером.');
   await user.click(confirm);
@@ -88,15 +107,16 @@ it('после ошибки повторяет то же оформление и
   const profile = await screen.findByRole('dialog', { name: 'Профиль' });
   expect(buy).toHaveBeenCalledTimes(2);
   const [first, retry] = buy.mock.calls;
-  expect(first).toEqual([concert.id, expect.stringMatching(/^[a-f0-9-]{36}$/i)]);
+  expect(first).toEqual([concert.id, expect.stringMatching(/^[a-f0-9-]{36}$/i), seat]);
   expect(retry).toEqual(first);
   expect(within(profile).getByText('Билет № RZ-000007 оформлен.')).toBeTruthy();
   const row = within(profile).getByRole('listitem');
   expect(within(row).getByText(concert.title)).toBeTruthy();
   expect(within(row).getByText('Билет № RZ-000007')).toBeTruthy();
+  expect(within(row).getByText('Ряд 2, место 4')).toBeTruthy();
 });
 
-function openProfile(session: Session) {
+function openProfile(session) {
   vi.spyOn(api, 'session').mockResolvedValue(session);
   render(
     <MemoryRouter initialEntries={[paths.profile]}>
@@ -127,7 +147,7 @@ it('не отправляет пустое имя и сохраняет ново
 
 it('возвращает билет только после подтверждения и убирает его из списка', async () => {
   const user = userEvent.setup();
-  const ticket = { ...concert, number: 12, eventId: concert.id, requestId: crypto.randomUUID() };
+  const ticket = { ...concert, number: 12, eventId: concert.id, requestId: crypto.randomUUID(), seat: null };
   openProfile({ ...initial, tickets: [ticket] });
   const refund = vi.spyOn(api, 'returnTicket').mockResolvedValue(initial);
   await user.click(await screen.findByRole('button', { name: 'Вернуть билет' }));
@@ -143,7 +163,7 @@ it('возвращает билет только после подтвержде
 
 it('показывает ошибку сервера и оставляет билет, если вернуть не удалось', async () => {
   const user = userEvent.setup();
-  const ticket = { ...concert, number: 3, eventId: concert.id, requestId: crypto.randomUUID() };
+  const ticket = { ...concert, number: 3, eventId: concert.id, requestId: crypto.randomUUID(), seat: null };
   openProfile({ ...initial, tickets: [ticket] });
   vi.spyOn(api, 'returnTicket').mockRejectedValue(new ApiError(409, 'Билет на прошедший концерт не возвращается.'));
   await user.click(await screen.findByRole('button', { name: 'Вернуть билет' }));
@@ -161,5 +181,5 @@ it('удаляет свою оценку и снова предлагает её
   expect(unrate).toHaveBeenCalledExactlyOnceWith(concert.id);
   expect(screen.getByText('4,8 / 5')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Удалить оценку' })).toBeNull();
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Сохранить оценку' }).disabled).toBe(true);
+  expect(screen.getByRole('button', { name: 'Сохранить оценку' }).disabled).toBe(true);
 });

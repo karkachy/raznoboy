@@ -11,7 +11,7 @@ export const paths = {
 export const signInFor = (target: string) => paths.login + '?next=' + encodeURIComponent(target);
 export function returnPath(search: string) {
   const next = new URLSearchParams(search).get('next');
-  return next && (/^\/events\/[a-z0-9-]+(?:\/checkout|#rating)?$/.test(next) || next === paths.profile)
+  return next && (/^\/events\/[a-z0-9-]+(?:\/checkout|#(?:rating|reviews))?$/.test(next) || next === paths.profile)
     ? next
     : paths.profile;
 }

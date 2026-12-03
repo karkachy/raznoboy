@@ -13,11 +13,17 @@ export function snapshot(user) {
   const tickets = user
     ? db
         .prepare(
-          `SELECT Number AS number, ConcertId AS eventId, Title AS title,
-    EventDate AS date, EventTime AS time, City AS city, Place AS place, RequestId AS requestId
-    FROM Tickets WHERE AccountId=? ORDER BY Number DESC`,
+          `SELECT t.Number AS number, t.ConcertId AS eventId, t.Title AS title,
+    t.EventDate AS date, t.EventTime AS time, t.City AS city, t.Place AS place, t.RequestId AS requestId,
+    s.RowNumber AS seatRow, s.SeatNumber AS seatNumber
+    FROM Tickets t LEFT JOIN TicketSeats s ON s.TicketNumber=t.Number
+    WHERE t.AccountId=? ORDER BY t.Number DESC`,
         )
         .all(user.id)
+        .map(({ seatRow, seatNumber, ...ticket }) => ({
+          ...ticket,
+          seat: seatRow === null ? null : { row: seatRow, number: seatNumber },
+        }))
     : [];
   return { user: user ? { name: user.name } : null, ratings, tickets };
 }
@@ -28,11 +34,35 @@ export function saveRating(eventId, accountId, score) {
     ON CONFLICT(ConcertId,AccountId) DO UPDATE SET Score=excluded.Score`,
   ).run(eventId, accountId, score);
 }
-export function issueTicket(event, accountId, requestId) {
-  db.prepare(
-    `INSERT INTO Tickets (AccountId,ConcertId,RequestId,Title,EventDate,EventTime,City,Place)
-    VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(AccountId,ConcertId,RequestId) DO NOTHING`,
-  ).run(accountId, event.id, requestId, event.title, event.date, event.time, event.city, event.place);
+export function occupiedSeats(eventId) {
+  return db.prepare(
+    'SELECT RowNumber AS row, SeatNumber AS number FROM TicketSeats WHERE ConcertId=? ORDER BY RowNumber, SeatNumber',
+  ).all(eventId);
+}
+export function issueTicket(event, accountId, requestId, seat) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const ticket = db.prepare(
+      `INSERT INTO Tickets (AccountId,ConcertId,RequestId,Title,EventDate,EventTime,City,Place)
+       VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(AccountId,ConcertId,RequestId) DO NOTHING RETURNING Number`,
+    ).get(accountId, event.id, requestId, event.title, event.date, event.time, event.city, event.place);
+    // При повторном подтверждении остаётся уже выданный билет и его место.
+    if (ticket) {
+      const reservation = db.prepare(
+        `INSERT INTO TicketSeats (TicketNumber,ConcertId,RowNumber,SeatNumber) VALUES (?,?,?,?)
+         ON CONFLICT(ConcertId,RowNumber,SeatNumber) DO NOTHING`,
+      ).run(ticket.Number, event.id, seat.row, seat.number);
+      if (!reservation.changes) {
+        db.exec('ROLLBACK');
+        return false;
+      }
+    }
+    db.exec('COMMIT');
+    return true;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 }
 export function deleteRating(eventId, accountId) {
   db.prepare('DELETE FROM Votes WHERE ConcertId=? AND AccountId=?').run(eventId, accountId);
