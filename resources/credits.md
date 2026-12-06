@@ -4,6 +4,8 @@
 
 Фон шапки собран из трёх фрагментов съёмки лавовых ламп. Фрагменты кадрированы, перекрашены в лаймовый, обработаны свечением и интерполированы до 60 кадров/с. [A Lava Lamp on a Dark Room, Javon Swaby](https://www.pexels.com/video/a-lava-lamp-on-a-dark-room-9113217/) · [Close-up of a Lava Lamp, Javon Swaby](https://www.pexels.com/video/close-up-of-a-lava-lamp-9113173/) · [Close-Up View of Liquid Material Inside a Lava Lamp, Anthony](https://www.pexels.com/video/close-up-view-of-liquid-material-inside-a-lava-lamp-2006729/).
 
+Для календарного штампа использован контур почтового оттиска на письме 1822 года. Скан Arno-nl, Public Domain Mark. [Riga 1822 Dob 40 1.03b to Bordeaux, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Riga_1822_Dob_40_1.03b_to_Bordeaux.jpg).
+
 - [Rêves Tour X Unité.22 (Marseille)](https://shotgun.live/fr/events/unite22xrevestour2026) — афиша Unité.22 и Rêves Partys.
 - [Rêves Tour 2026 : Rennes X Super8](https://shotgun.live/fr/events/reves-tour-2026-rennes) — афиша Cartel BZH, Super8 и Rêves. Время начала указано в [документе площадки L’Étage](https://leliberte.fr/wp-content/uploads/2026/03/BDC-Reves-Tour.pdf).
 - [Machine Girl — LATAM Tour](https://www.forolapaz.live/events/machine-girl) — полная афиша тура из [анонса Indie Rocks!](https://www.indierocks.mx/agenda/precios-machine-girl-se-presentara-en-foro-la-paz/).

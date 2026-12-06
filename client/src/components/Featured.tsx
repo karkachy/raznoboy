@@ -8,7 +8,7 @@ import { CoverFrame } from './CoverFrame';
 import { Poster } from './Poster';
 
 export function Featured({ events, all, today }: { events: Concert[]; all: Concert[]; today: string }) {
-  const [selection, setSelection] = useState({ position: 0, requested: 0, previous: null as Concert | null });
+  const [selection, setSelection] = useState({ position: 0, requested: 0, hasChanged: false });
   const { session } = useSession();
   const index = selection.position % events.length;
   const current = events[index];
@@ -28,7 +28,7 @@ export function Featured({ events, all, today }: { events: Concert[]; all: Conce
     void image.decode().catch(() => {}).then(() => {
       if (!active) return;
       setSelection((slide) => slide.requested === requested
-        ? { position: requested, requested, previous: current }
+        ? { position: requested, requested, hasChanged: true }
         : slide);
     });
     return () => { active = false; };
@@ -40,8 +40,7 @@ export function Featured({ events, all, today }: { events: Concert[]; all: Conce
   const first = other[0] || following[0];
   const second =
     other.find((event) => event.genre !== first?.genre) || following.find((event) => event !== first);
-  const previous = selection.previous;
-  const captions = new Set([...captionSamples, current, ...(previous ? [previous] : [])]);
+  const captions = new Set([...captionSamples, current]);
   function select(requested: number) {
     setSelection((slide) => ({ ...slide, requested }));
   }
@@ -70,7 +69,7 @@ export function Featured({ events, all, today }: { events: Concert[]; all: Conce
         id="af-feature"
         aria-live="polite"
         aria-busy={incoming.id !== current.id}
-        data-transition={Boolean(previous)}
+        data-transition={selection.hasChanged}
       >
         <div id="af-spot-captions">
           {Array.from(captions, (event) => {
@@ -81,7 +80,6 @@ export function Featured({ events, all, today }: { events: Concert[]; all: Conce
                 key={event.id}
                 inert={event.id !== current.id}
                 aria-hidden={event.id !== current.id}
-                data-leaving={event.id === previous?.id}
               >
                 <div className="af-spot-info">
                   <p className="af-kicker">
@@ -117,11 +115,6 @@ export function Featured({ events, all, today }: { events: Concert[]; all: Conce
           })}
         </div>
         <div id="af-spot-cover">
-          {previous && (
-            <div key={'previous-' + previous.id} className="af-spot-art af-spot-previous" aria-hidden="true">
-              <CoverFrame src={previous.cover}><Poster event={previous} /></CoverFrame>
-            </div>
-          )}
           <Link
             key={current.id}
             className="af-spot-art"

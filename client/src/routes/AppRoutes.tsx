@@ -8,6 +8,9 @@ import { ConcertPage } from '../pages/ConcertPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { AuthPage } from '../pages/AuthPage';
 import { ProfilePage } from '../pages/ProfilePage';
+import { AdminPage } from '../pages/AdminPage';
+import { ArtistPage } from '../pages/ArtistPage';
+import { StaffWorkspace } from '../components/StaffWorkspace';
 
 function Protected({ children }: { children: ReactNode }) {
   const { session, error, refresh } = useSession();
@@ -58,8 +61,11 @@ function HomeLink() {
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path={paths.admin} element={<StaffWorkspace role="admin"><AdminPage /></StaffWorkspace>} />
+      <Route path={paths.artist} element={<StaffWorkspace role="artist"><ArtistPage /></StaffWorkspace>} />
       <Route path="/" element={<AfishaPage />}>
         <Route index element={<HomeLink />} />
+        <Route path={paths.favorites} element={<Outlet />} />
         <Route element={<CatalogOutlet />}>
           <Route path={paths.eventPattern} element={<ConcertPage />} />
         </Route>

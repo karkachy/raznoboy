@@ -184,6 +184,87 @@ async function focused(target) {
     await driver.executeScript('return document.activeElement === arguments[0]', target), waitMs);
 }
 
+test('SEL-07 — доступ к кабинетам, выдача роли, сохранение черновика и публикация', async () => {
+  const artistEmail = await register('Артист');
+  await open('/admin');
+  await contains('.af-staff [role=alert]', 'У аккаунта нет доступа');
+  await driver.manage().deleteAllCookies();
+  const adminEmail = await register('Модератор');
+  const { accountByEmail, grantAdministrator } = await import('../../Server/db/accounts.js');
+  grantAdministrator(accountByEmail(adminEmail).id);
+
+  async function login(email, route) {
+    await driver.manage().deleteAllCookies();
+    await open(route);
+    await submitAuth(email);
+    await element('.af-staff');
+  }
+
+  const switchTab = async (label) => (await textButton('.af-staff-switch button', label)).click();
+  async function searchAccount(email) {
+    await fill('.af-staff-account-form input', email);
+    await click('.af-staff-account-form button');
+  }
+
+  await login(adminEmail, '/admin');
+  await switchTab('Аккаунты');
+  await searchAccount('missing@example.org');
+  await contains('[role=alert]', 'Аккаунт не найден.');
+  await searchAccount(artistEmail);
+  await click('.af-staff-account button');
+  await contains('.af-staff-accounts [role=status]', 'Роль артиста выдана.');
+
+  unavailable = (method, route) => method === 'GET' && route === '/api/artist/events';
+  await login(artistEmail, '/artist');
+  await contains('.af-staff [role=alert]', 'Временный сбой');
+  unavailable = null;
+  await click('.af-staff-feedback button');
+  await click('.af-staff-list > button');
+  const form = '.af-staff-editor';
+  await fill(form + ' input[name=title]', 'Концерт Selenium');
+  await click(form + ' button[type=submit]');
+  await contains('.af-staff-feedback [role=status]', 'Черновик сохранён.');
+  await (await textButton(form + ' button', 'Отправить на проверку')).click();
+  await contains('.af-staff-feedback [role=alert]', 'Заполните все поля');
+  for (const [field, value] of Object.entries({
+    artist: 'Музыкант', kind: 'Лайв', city: 'Париж', place: 'Зал', cover: 'https://example.org/cover.jpg',
+    source: 'https://example.org/live', desc: 'Программа выступления',
+  })) await fill(form + ' [name=' + field + ']', value);
+  await click(form + ' option[value=modern]');
+  for (const [field, value] of Object.entries({ date: '2099-12-10', time: '20:00' })) {
+    const input = await element(form + ' input[name=' + field + ']');
+    await driver.executeScript((node, next) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(node, next);
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      node.dispatchEvent(new Event('change', { bubbles: true }));
+    }, input, value);
+  }
+  await (await textButton(form + ' button', 'Отправить на проверку')).click();
+  await contains('.af-staff-feedback [role=status]', 'Афиша отправлена на проверку.');
+
+  unavailable = (method, route) => method === 'GET' && route === '/api/admin/submissions';
+  await login(adminEmail, '/admin');
+  await contains('.af-staff [role=alert]', 'Временный сбой');
+  unavailable = null;
+  await click('.af-staff-feedback button');
+  await contains('.af-staff-list li', 'Концерт Selenium');
+  await click('.af-staff-list li button');
+  await (await textButton('.af-staff-actions button', 'Опубликовать')).click();
+  await (await textButton('.af-staff-actions button', 'Отмена')).click();
+  await (await textButton('.af-staff-actions button', 'Опубликовать')).click();
+  await (await textButton('.af-staff-actions button', 'Подтвердить публикацию')).click();
+  await contains('.af-staff-feedback [role=status]', 'Афиша опубликована.');
+  await switchTab('Проверено');
+  await click('.af-staff-list li button');
+  await click('.af-staff-detail a[href^="/events/"]');
+  await contains('.af-modal h2', 'Концерт Selenium');
+  await open('/admin');
+  await switchTab('Аккаунты');
+  await searchAccount(artistEmail);
+  await click('.af-staff-account button');
+  await contains('.af-staff-accounts [role=status]', 'Роль артиста снята.');
+});
+
 test('SEL-01 — каталог, переключение афиши и галерея на мобильной ширине', async () => {
   await driver.manage().window().setRect({ width: 390, height: 844 });
   await open('/');

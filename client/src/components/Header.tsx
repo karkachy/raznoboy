@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useMatch } from 'react-router-dom';
 import { useSession } from '../auth/SessionContext';
 import { paths, signInFor } from '../routes/paths';
 
@@ -13,6 +13,7 @@ interface Props {
 export function Header({ query, city, cities, onQuery, onCity }: Props) {
   const { session } = useSession();
   const user = session?.user;
+  const favorites = useMatch(paths.favorites);
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = videoRef.current!;
@@ -87,7 +88,8 @@ export function Header({ query, city, cities, onQuery, onCity }: Props) {
           </label>
           <Link
             className={'af-icon af-account' + (user ? ' af-signed' : '')}
-            to={session && !user ? signInFor(paths.profile) : paths.profile}
+            to={session && !user ? signInFor(favorites ? paths.favorites : paths.profile) : paths.profile}
+            state={favorites ? { from: paths.favorites } : undefined}
             aria-label={user ? 'Профиль пользователя ' + user.name : 'Войти'}
           >
             {user ? Array.from(user.name)[0]?.toLocaleUpperCase('ru') : <span className="af-door" />}

@@ -40,9 +40,9 @@ export function Calendar({
   return (
     <section className="af-dates" aria-label="Выбрать дату">
       <div className="af-head">
-        <div>
+        <div className="af-calendar-heading">
           <h2>Выбрать дату</h2>
-          <p className="af-muted">{calendarLabel(first, { month: 'long', year: 'numeric' })}</p>
+          <p className="af-muted af-calendar-month">{calendarLabel(first, { month: 'long', year: 'numeric' })}</p>
         </div>
         <div className="af-actions">
           <button className="af-reset" aria-pressed={!date} onClick={() => select(null)}>

@@ -1,0 +1,334 @@
+@container (width > 720px) {
+  .af #af-feature {
+    padding-bottom: 8px;
+  }
+
+  .af .af-picks {
+    padding-block: 0 12px;
+  }
+
+  .af .af-pick {
+    --pick-size: clamp(84px, 7cqw, 100px);
+    grid-template-columns: var(--pick-size) minmax(0, 1fr);
+  }
+
+  .af .af-pick img {
+    width: var(--pick-size);
+    height: var(--pick-size);
+  }
+
+  .af .af-pick-label :is(strong, small) {
+    height: auto;
+  }
+
+  .af .af-calendar-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .45rem 1rem;
+  }
+
+  .af .af-calendar-heading .af-calendar-month {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    padding: .41rem .95rem;
+    color: var(--acid);
+    font: 700 .88rem/1.2 var(--heading);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    transform: rotate(-4deg);
+  }
+
+  .af .af-calendar-month::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: currentColor;
+    mask: url("/art/calendar-stamp.png") center / 100% 100% no-repeat;
+    opacity: .8;
+  }
+}
+
+.af .af-pick:focus-visible strong {
+  color: var(--acid);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.af .af-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: #0b0b0b;
+}
+
+.af .af-poster {
+  --edge-x: max(0px, calc((100cqw - 100cqh * var(--cover-ratio)) / 2));
+  --edge-y: max(0px, calc((100cqh - 100cqw / var(--cover-ratio)) / 2));
+  position: relative;
+  aspect-ratio: 1.08;
+  container-type: size;
+  overflow: clip;
+}
+
+.af .af-poster > img {
+  position: relative;
+  object-position: center;
+}
+
+.af .af-poster-extension {
+  --blur: clamp(8px, 3cqw, 16px);
+  --blur-padding: calc(3 * var(--blur));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.af .af-poster-extension::before {
+  /* Extend the sampled edges beyond the frame so the blur stays opaque. */
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--blur-padding));
+  border-image: var(--cover-source) 1 /
+    calc(var(--edge-y) + var(--blur-padding) + min(2 * var(--edge-y), var(--blur-padding)))
+    calc(var(--edge-x) + var(--blur-padding) + min(2 * var(--edge-x), var(--blur-padding))) stretch;
+  filter: blur(var(--blur));
+}
+
+.af .af-poster-reflection {
+  /* Mirror the original pixels near the join, then fade into the blur. */
+  --feather: clamp(5px, 1.8cqw, 9px);
+  --blend-x: max(0px, calc(var(--edge-x) - var(--feather)));
+  --blend-y: max(0px, calc(var(--edge-y) - var(--feather)));
+  --seam-x: calc(100% - var(--edge-x) - min(1px, var(--edge-x)));
+  --seam-y: calc(100% - var(--edge-y) - min(1px, var(--edge-y)));
+  position: absolute;
+  inset: 0;
+  mask-image:
+    linear-gradient(90deg, transparent var(--blend-x), #000 var(--edge-x),
+      #000 calc(100% - var(--edge-x)), transparent calc(100% - var(--blend-x))),
+    linear-gradient(180deg, transparent var(--blend-y), #000 var(--edge-y),
+      #000 calc(100% - var(--edge-y)), transparent calc(100% - var(--blend-y)));
+  mask-composite: intersect;
+}
+
+.af .af-poster-reflection::before,
+.af .af-poster-reflection::after {
+  content: "";
+  position: absolute;
+  width: calc(100% - 2 * var(--edge-x));
+  height: calc(100% - 2 * var(--edge-y));
+  background: var(--cover-source) center / 100% 100% no-repeat;
+}
+
+.af .af-poster-reflection-x::before,
+.af .af-poster-reflection-x::after {
+  top: var(--edge-y);
+  transform: scaleX(-1);
+}
+
+.af .af-poster-reflection-x::before { right: var(--seam-x); }
+.af .af-poster-reflection-x::after { left: var(--seam-x); }
+
+.af .af-poster-reflection-y::before,
+.af .af-poster-reflection-y::after {
+  left: var(--edge-x);
+  transform: scaleY(-1);
+}
+
+.af .af-poster-reflection-y::before { bottom: var(--seam-y); }
+.af .af-poster-reflection-y::after { top: var(--seam-y); }
+
+.af .af-card-wash {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.af .af-card-wash > img {
+  inset: -39% -22% auto;
+  width: 144%;
+  height: 145%;
+  object-fit: fill;
+  filter: blur(clamp(23px, 3.8cqw, 58px)) saturate(.95) brightness(.51);
+}
+
+.af .af-card-wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, #0808082b 61%, #0808089e 78%, #080808c7);
+}
+
+.af .af-card-copy {
+  padding: 11px clamp(8px, 1cqw, 14px) 15px;
+}
+
+@media (forced-colors: active) {
+  .af :is(.af-card-wash, .af-poster-extension) { display: none; }
+}
+
+.af .af-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.af .af-card-heading > :first-child {
+  min-width: 0;
+}
+
+.af .af-card-heading h3 > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.af .af-card-heading h3 > a:is(:hover, :focus-visible) {
+  color: var(--acid);
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.af .af-bookmark-control {
+  position: relative;
+  flex: none;
+}
+
+.af .af-bookmark {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: .48rem;
+  min-width: 32px;
+  min-height: 32px;
+  padding: .2rem .38rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: none;
+}
+
+.af .af-bookmark:is(:hover, :focus-visible, [aria-pressed=true]) {
+  color: var(--acid);
+}
+
+.af .af-bookmark-mark {
+  width: .72rem;
+  height: .94rem;
+}
+
+.af .af-bookmark-mark::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 73%, 0 100%, 0 0, 14% 12%, 14% 78%, 50% 59%, 86% 78%, 86% 12%, 14% 12%);
+}
+
+.af .af-bookmark[aria-pressed=true] .af-bookmark-mark {
+  filter:
+    drop-shadow(0 0 3px color-mix(in srgb, currentColor 70%, transparent))
+    drop-shadow(0 0 6px color-mix(in srgb, currentColor 30%, transparent));
+}
+
+.af .af-bookmark[aria-pressed=true] .af-bookmark-mark::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 73%, 0 100%);
+}
+
+@media (forced-colors: active) {
+  .af .af-bookmark[aria-pressed=true] .af-bookmark-mark { filter: none; }
+}
+
+.af .af-bookmark-error {
+  position: absolute;
+  z-index: 1;
+  inset: 100% 0 auto auto;
+  width: min(13rem, 55cqw);
+  padding: .45rem .6rem;
+  background: #10100d;
+  color: #ffb1a3;
+}
+
+.af .af-profile-saved {
+  margin-block: 1.15rem;
+}
+
+.af .af-profile-saved h3 {
+  margin-bottom: .65rem;
+}
+
+.af :is(.af-profile-saved, .af-collections) ul {
+  display: grid;
+  gap: .85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.af .af-profile-saved li a {
+  color: var(--acid);
+  text-underline-offset: .2em;
+}
+
+.af .af-collections {
+  margin-top: clamp(32px, 5cqw, 64px);
+}
+
+.af .af-collections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.6rem clamp(1.2rem, 4cqw, 3.2rem);
+  margin-top: 1rem;
+}
+
+.af .af-collections-grid h3 {
+  margin: 0 0 .75rem;
+  color: var(--acid);
+  font-size: 1.08rem;
+}
+
+.af .af-collection-concert {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: .7rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.af .af-collection-concert img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.af .af-collection-concert strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font: 700 1rem/1.2 var(--heading);
+}
+
+.af .af-collection-concert:is(:hover, :focus-visible) strong {
+  color: var(--acid);
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.af .af-collection-concert small {
+  display: block;
+  margin-top: .2rem;
+  color: var(--muted);
+  font-size: .79rem;
+}

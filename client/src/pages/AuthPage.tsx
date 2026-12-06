@@ -67,6 +67,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         <Link
           className="af-text-button"
           to={(register ? paths.login : paths.register) + location.search}
+          state={location.state}
           replace
         >
           {register ? 'Уже есть аккаунт' : 'Создать аккаунт'}

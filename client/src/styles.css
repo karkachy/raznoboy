@@ -19,6 +19,18 @@
 .af .af-header{--glass-text:#f4f7ef;position:relative;isolation:isolate;overflow:clip;background:#000}
 .af .af-lava{position:absolute;inset:0 auto 0 50%;width:min(100%,1300px);height:100%;object-fit:fill;transform:translateX(-50%);z-index:-2;pointer-events:none;filter:blur(10px);mix-blend-mode:screen}
 .af .af-header::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#000,transparent 70%),linear-gradient(90deg,#0008,transparent 32%,#0004 66%,#0009)}
+@container (width > 720px){
+ .af .af-lava,.af .af-header::before{
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)
+ }
+ .af .af-lava{opacity:.22;filter:blur(15px);transform:translate(-50%,8px)}
+ .af .af-header::before{
+  content:"";position:absolute;inset:0;width:min(100%,1300px);margin-inline:auto;
+  z-index:-3;pointer-events:none;
+  background:linear-gradient(180deg,#131e02,#354e08 20%,#4f6b11 40%,#526e12 50%,#4f6b11 60%,#354e08 80%,#131e02)
+ }
+ .af .af-header::after{background:linear-gradient(180deg,#000,transparent 24% 76%,#000)}
+}
 .af .af-top{position:relative;display:grid;grid-template-areas:"brand search account";grid-template-columns:minmax(0,1fr) minmax(0,1.74fr) minmax(0,1fr);gap:clamp(12px,2.2cqw,28px);align-items:center;padding-block:8px}
 .af .af-top::before{
  content:"";position:absolute;z-index:-1;pointer-events:none;inset:2px 0 0;
@@ -78,10 +90,8 @@
 .af #af-spot-cover{display:grid;isolation:isolate;width:min(100%,clamp(245px,33cqw,405px));justify-self:center}
 .af .af-spot-art,.af .af-poster{display:block;width:100%;aspect-ratio:1;padding:0;background:none;border:0}
 .af #af-spot-cover>.af-spot-art{grid-area:1/1;position:relative;display:grid;place-items:center;container-type:size}
-.af .af-spot-previous{visibility:hidden;pointer-events:none}
-.af .af-poster img,.af .af-pick img{display:block;width:100%;height:100%;object-fit:contain}
-.af .af-poster img{object-position:left bottom}
-.af :is(.af-poster,.af-pick) img.af-photo{object-fit:cover}
+.af .af-poster>img,.af .af-pick img{display:block;width:100%;height:100%;object-fit:contain}
+.af :is(.af-poster,.af-pick)>img.af-photo{object-fit:cover}
 .af .af-cover-frame{position:relative;display:grid;isolation:isolate}
 .af .af-cover-frame>img{display:block;max-width:100cqw;max-height:100cqh;background:#000}
 .af .af-spot-art .af-cover-frame:has(>img.af-photo){width:100%;height:100%}
@@ -163,9 +173,8 @@
 .af .af-day[aria-pressed=true] b::after{transform:scaleX(1)}
 .af .af-day[aria-pressed=true] small{color:var(--acid)}
 .af .af-agenda{padding-block:28px 27px}
-.af .af-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(24px,4cqw,46px) clamp(14px,2.8cqw,38px)}
+.af .af-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4cqw,46px) clamp(14px,2.8cqw,38px)}
 .af .af-card{min-width:0;overflow-wrap:anywhere}
-.af .af-card-copy{padding:11px 0 0}
 .af .af-card h3{font-size:clamp(1rem,1.7cqw,1.35rem);line-height:1.22;margin-bottom:4px}
 .af .af-card .af-kicker{font-size:.78rem}
 .af .af-archive{margin-top:32px}
@@ -181,10 +190,11 @@
  position:absolute;z-index:-1;inset:0 0 auto;height:min(680px,100%);
  opacity:.63;overflow:hidden;pointer-events:none;
 }
-.af .af-dialog-wash img{
+.af .af-wash-image{
  position:absolute;top:-19%;left:-14%;width:128%;height:119%;object-fit:cover;
- opacity:0;filter:blur(clamp(42px,6.5vw,90px)) saturate(1.5);
+ filter:blur(clamp(42px,6.5vw,90px)) saturate(1.5);
 }
+.af .af-dialog-wash img{opacity:0}
 .af .af-dialog-wash img[data-active=true]{opacity:1}
 .af .af-dialog-wash::after{
  content:"";position:absolute;inset:0;background:linear-gradient(#000b 0%,#0005 26%,#0005 57%,#000 100%);
@@ -250,7 +260,7 @@
 }
 @container (max-width:560px){
  .af .af-wrap{width:calc(100% - 28px)}
- .af .af-tabs{justify-content:space-between;gap:4px}
+ .af .af-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:start;gap:0 6px}
  .af .af-tabs button{font-size:clamp(.78rem,3.05cqw,.9rem)}
  .af #af-feature{grid-template-columns:minmax(0,1fr) minmax(0,.91fr);gap:12px}
  .af .af-spot-info .af-event-title{font-size:clamp(1.5rem,6cqw,2rem)}
@@ -265,7 +275,6 @@
  .af .af-pick img{width:56px;height:56px}
  .af .af-pick small{font-size:.73rem}
  .af .af-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
- .af .af-card-copy{padding:7px 0 0}
  .af .af-icon{width:43px;height:43px}
 }
 @container (max-width:350px){.af .af-dates .af-head{flex-wrap:wrap}}
@@ -275,23 +284,18 @@
 }
 @media (prefers-reduced-motion:no-preference){
  .af .af-cover-frame::before,.af .af-cover-frame::after{transition:opacity .28s ease-out}
- .af #af-feature[data-transition=true]{--spot-time:280ms;--spot-ease:cubic-bezier(.24,.63,.32,1)}
- .af #af-feature[data-transition=true] #af-spot-cover>a{animation:af-spot-in var(--spot-time) var(--spot-ease) both}
- .af #af-feature[data-transition=true] .af-spot-previous{animation:af-spot-out var(--spot-time) linear both}
- .af #af-feature[data-transition=true] .af-spot-copy:not([inert]){animation:af-caption-in var(--spot-time) ease-out both}
- .af .af-spot-copy[data-leaving=true]{animation:af-caption-out var(--spot-time) linear both}
+ .af #af-feature[data-transition=true] :is(#af-spot-cover>a,.af-spot-copy:not([inert])){
+  animation:af-spot-in 200ms ease-out both
+ }
  .af .af-rating-star{transition:color .32s ease}
  .af .af-rating-star::before{transition:width .2s ease-out}
  .af .af-day b::after{transition:transform .14s ease-out}
  .af .af-ticket-issued{animation:af-ticket-print .24s ease-out both}
- @keyframes af-spot-in{from{opacity:0}to{opacity:1}}
- @keyframes af-spot-out{0%,42%{visibility:visible;opacity:1}to{visibility:hidden;opacity:0}}
- @keyframes af-caption-in{0%,24%{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
- @keyframes af-caption-out{0%{visibility:visible;opacity:1}38%,100%{visibility:hidden;opacity:0}}
+ @keyframes af-spot-in{from{opacity:.6}to{opacity:1}}
  @keyframes af-ticket-print{from{opacity:.55}to{opacity:1}}
 }
 
-@media (forced-colors:active){.af .af-top::before{display:none}}
+@media (forced-colors:active){.af .af-header::before,.af .af-top::before{display:none}}
 @media (forced-colors:active){
  .af .af-rating-badge,.af .af-rating-star{forced-color-adjust:none;--acid:Highlight;--text:Highlight;color:HighlightText}
  .af .af-rating-badge::before{background:Highlight}

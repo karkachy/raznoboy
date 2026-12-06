@@ -3,13 +3,13 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
-import { api, ApiError } from '../api';
-import { SessionProvider } from '../auth/SessionContext';
-import { RatingPanel } from '../components/RatingPanel';
-import { CheckoutPage } from '../pages/CheckoutPage';
-import { ProfilePage } from '../pages/ProfilePage';
-import { paths } from '../routes/paths';
-import { concert } from './fixtures';
+import { api, ApiError } from '../../api';
+import { SessionProvider } from '../../auth/SessionContext';
+import { RatingPanel } from '../../components/RatingPanel';
+import { CheckoutPage } from '../../pages/CheckoutPage';
+import { ProfilePage } from '../../pages/ProfilePage';
+import { paths } from '../../routes/paths';
+import { concert } from '../fixtures';
 
 const initial = {
   user: { name: 'Аня' }, tickets: [],

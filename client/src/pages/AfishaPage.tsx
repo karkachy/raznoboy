@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { api, errorText } from '../api';
 import { useSession } from '../auth/SessionContext';
 import { Header } from '../components/Header';
 import { Calendar } from '../components/Calendar';
 import { Featured } from '../components/Featured';
 import { ConcertCard } from '../components/ConcertCard';
+import { EventCollections } from '../components/EventCollections';
+import { paths, signInFor } from '../routes/paths';
 import type { Concert } from '../types';
 import { calendarLabel, filterConcerts, genres, splitByDate, today } from '../utils/concerts';
 
@@ -43,7 +45,10 @@ export function AfishaPage() {
   const [genre, setGenre] = useState('all');
   const [city, setCity] = useState('');
   const [date, setDate] = useState<string | null>(null);
-  const { error: sessionError, refresh } = useSession();
+  const { session, error: sessionError, refresh } = useSession();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const favorites = Boolean(useMatch(paths.favorites)) || state?.from === paths.favorites;
   useEffect(() => {
     let current = true;
     setError('');
@@ -61,22 +66,24 @@ export function AfishaPage() {
   }, [attempt]);
   const day = today();
   const cities = [...new Set(events?.map((e) => e.city))].sort((a, b) => a.localeCompare(b, 'ru'));
-  const matching = filterConcerts(events ?? [], query, genre, city);
+  const savedIds = new Set(session?.savedConcerts?.map((concert) => concert.id));
+  const catalog = favorites ? (events ?? []).filter((event) => savedIds.has(event.id)) : events ?? [];
+  const matching = filterConcerts(catalog, query, favorites ? 'all' : genre, city);
   const selected = matching.filter((e) => !date || e.date === date);
   const { upcoming, archive } = splitByDate(selected, day);
   const featured = splitByDate(
     matching.filter((e) => genre !== 'all' || e.featured),
     day,
   );
-  const count = query.trim() ? selected.length : upcoming.length;
-  const hasFilters = Boolean(query.trim() || city || genre !== 'all' || date);
-  const filterKey = JSON.stringify([query, genre, city, date]);
+  const count = favorites || query.trim() ? selected.length : upcoming.length;
+  const hasFilters = Boolean(query.trim() || city || (!favorites && genre !== 'all') || date);
+  const filterKey = JSON.stringify([favorites, query, genre, city, date]);
   function retry() {
     setAttempt((n) => n + 1);
   }
   function resetFilters() {
     setQuery('');
-    setGenre('all');
+    if (!favorites) setGenre('all');
     setCity('');
     setDate(null);
   }
@@ -95,12 +102,20 @@ export function AfishaPage() {
           setDate(null);
         }}
       />
-      <nav className="af-wrap af-tabs" aria-label="Музыкальное направление">
+      <nav className="af-wrap af-tabs" aria-label="Категории афиши">
         {Object.entries(genres).map(([key, label]) => (
-          <button key={key} aria-pressed={genre === key} onClick={() => setGenre(key)}>
+          <button key={key} aria-pressed={!favorites && genre === key} onClick={() => {
+            setGenre(key);
+            if (favorites) navigate(paths.home);
+          }}>
             {label}
           </button>
         ))}
+        <button aria-pressed={favorites} onClick={() => {
+          if (!favorites) navigate(paths.favorites);
+        }}>
+          Избранное
+        </button>
       </nav>
       <main className="af-wrap af-main">
         {sessionError && (
@@ -111,7 +126,19 @@ export function AfishaPage() {
             </button>
           </p>
         )}
-        {error ? (
+        {favorites && !session?.user ? (
+          <section id="af-agenda" className="af-agenda">
+            <h2>Избранное</h2>
+            {session ? (
+              <div className="af-empty">
+                <p>Войди, чтобы увидеть сохранённые концерты.</p>
+                <Link className="af-text-button" to={signInFor(paths.favorites)} state={{ from: paths.favorites }}>
+                  Войти
+                </Link>
+              </div>
+            ) : !sessionError && <p role="status">Загружаем избранное…</p>}
+          </section>
+        ) : error ? (
           <p role="alert">
             {error}{' '}
             <button className="af-text-button" onClick={retry}>
@@ -122,7 +149,7 @@ export function AfishaPage() {
           <p role="status">Загружаем афишу…</p>
         ) : (
           <>
-            {!query.trim() && (
+            {!favorites && !query.trim() && (
               <Featured
                 key={JSON.stringify([genre, city])}
                 events={[...featured.upcoming, ...featured.archive]}
@@ -130,15 +157,17 @@ export function AfishaPage() {
                 today={day}
               />
             )}
-            <Calendar today={day} date={date} select={setDate} />
+            {(!favorites || savedIds.size > 0) && <Calendar today={day} date={date} select={setDate} />}
             <section id="af-agenda" className="af-agenda">
               <div className="af-head">
                 <h2>
-                  {query.trim()
-                    ? 'Результаты поиска'
-                    : date
-                      ? 'Афиша · ' + calendarLabel(date, { day: 'numeric', month: 'long' })
-                      : 'Ближайшие события'}
+                  {favorites
+                    ? 'Избранное'
+                    : query.trim()
+                      ? 'Результаты поиска'
+                      : date
+                        ? 'Афиша · ' + calendarLabel(date, { day: 'numeric', month: 'long' })
+                        : 'Ближайшие события'}
                 </h2>
                 <p className="af-muted" role="status">
                   {count ? 'Событий: ' + count : ''}
@@ -147,17 +176,22 @@ export function AfishaPage() {
               <ConcertList key={'upcoming:' + filterKey} events={upcoming} id="af-cards" />
               {!selected.length && (
                 <div className="af-empty">
-                  <p>{date ? 'На эту дату событий не найдено.' : 'Событий по выбранным фильтрам нет.'}</p>
-                  {hasFilters && (
+                  <p>
+                    {favorites && !savedIds.size
+                      ? 'Пока нет сохранённых концертов.'
+                      : date ? 'На эту дату событий не найдено.' : 'Событий по выбранным фильтрам нет.'}
+                  </p>
+                  {hasFilters && (!favorites || savedIds.size > 0) && (
                     <button className="af-text-button af-reset-filters" onClick={resetFilters}>
                       Сбросить фильтры
                     </button>
                   )}
                 </div>
               )}
+              {!favorites && !hasFilters && <EventCollections events={events} today={day} />}
               {archive.length > 0 && (
                 <div className="af-archive">
-                  {!upcoming.length && !query.trim() && (
+                  {!favorites && !upcoming.length && !query.trim() && (
                     <p className="af-empty">Ближайших событий пока нет.</p>
                   )}
                   <h2>Архив</h2>

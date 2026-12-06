@@ -57,12 +57,36 @@ export interface Ticket {
   seat: Seat | null;
 }
 export interface Session {
-  user: { name: string } | null;
+  user: { name: string; role: AccountRole } | null;
   tickets: Ticket[];
   ratings: Rating[];
+  savedConcerts?: SavedConcert[];
 }
+export type SavedConcert = Pick<Concert, 'id' | 'title' | 'date' | 'dateLabel' | 'time' | 'city' | 'place'>;
 export interface Credentials {
   email: string;
   password: string;
   name?: string;
+}
+export type AccountRole = 'viewer' | 'artist' | 'admin';
+export type SubmissionStatus = 'draft' | 'pending' | 'returned' | 'published';
+export type ReviewDecision = Extract<SubmissionStatus, 'returned' | 'published'>;
+export type SubmissionContent = Pick<Concert, 'title' | 'artist' | 'genre' | 'kind' | 'city' | 'place'
+  | 'date' | 'desc' | 'cover' | 'source'> & { time: string };
+export interface Submission {
+  id: string;
+  status: SubmissionStatus;
+  revision: number;
+  content: SubmissionContent;
+  updatedAt: number;
+  author: string;
+  comment: string | null;
+  hasPublication: boolean;
+  moderator?: string;
+}
+export interface ManagedAccount {
+  id: number;
+  name: string;
+  email: string;
+  role: AccountRole;
 }

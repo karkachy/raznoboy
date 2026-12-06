@@ -1,16 +1,18 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useRef, type ReactNode } from 'react';
 import { paths } from '../routes/paths';
 
 export function PageDialog({ title, children, backdrop }: { title: string; children: ReactNode; backdrop?: ReactNode }) {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const closeTo = state?.from === paths.favorites ? paths.favorites : paths.home;
   const previous = useRef(document.activeElement);
   return (
     <Dialog.Root
       open
       onOpenChange={(open) => {
-        if (!open) navigate(paths.home, { replace: true });
+        if (!open) navigate(closeTo, { replace: true });
       }}
     >
       <Dialog.Portal container={document.getElementById('dialog-root')!}>

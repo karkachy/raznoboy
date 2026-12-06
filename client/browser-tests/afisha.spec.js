@@ -32,6 +32,129 @@ test.afterAll(async () => {
 const newEmail = () => randomUUID() + '@example.org';
 const password = 'BrowserTest-2026';
 
+test('сохраняет концерт после входа и показывает его в профиле и избранном', async ({ page }) => {
+  await page.goto('/');
+  const collections = page.getByRole('region', { name: 'Подборки' });
+  await expect(collections.getByRole('heading', { level: 3 })).toHaveCount(3);
+  await expect(collections.getByRole('link')).toHaveCount(9);
+  const favorites = page.getByRole('button', { name: 'Избранное', exact: true });
+  const agenda = page.locator('#af-agenda');
+  await favorites.click();
+  await expect(page).toHaveURL(/\/favorites$/);
+  await expect(favorites).toHaveAttribute('aria-pressed', 'true');
+  await agenda.getByRole('link', { name: 'Войти', exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Ffavorites$/);
+  await page.getByRole('link', { name: 'Создать аккаунт' }).click();
+  await page.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(page).toHaveURL(/\/favorites$/);
+
+  await page.goto('/events/machine');
+  const concert = page.getByRole('dialog', { name: /Machine Girl/ });
+  const name = /Сохранить концерт.*Machine Girl/;
+  await concert.getByRole('link', { name }).click();
+  await page.getByRole('link', { name: 'Создать аккаунт' }).click();
+  await page.getByLabel('Имя', { exact: true }).fill('Слушатель');
+  await page.getByLabel('Электронная почта').fill(newEmail());
+  await page.getByLabel('Пароль').fill(password);
+  await page.getByRole('button', { name: 'Создать аккаунт' }).click();
+  await expect(page).toHaveURL(/\/events\/machine#bookmark$/);
+
+  const bookmark = concert.getByRole('button', { name });
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/profile');
+  const saved = page.getByRole('region', { name: 'Сохранённые концерты' });
+  await expect(saved.getByRole('link', { name: /Machine Girl/ })).toBeVisible();
+  await page.reload();
+  await expect(saved.getByRole('link', { name: /Machine Girl/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Закрыть' }).click();
+  await favorites.click();
+  const poster = agenda.getByRole('link', { name: /Подробнее о Machine Girl/ });
+  await expect(poster).toBeVisible();
+  await expect(agenda.getByRole('article')).toHaveCount(1);
+  await page.getByRole('searchbox', { name: 'Поиск событий' }).fill('Нет такого концерта');
+  await expect(agenda.getByText('Событий по выбранным фильтрам нет.')).toBeVisible();
+  await agenda.getByRole('button', { name: 'Сбросить фильтры' }).click();
+  await poster.click();
+  await expect(concert).toBeVisible();
+  await concert.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(page).toHaveURL(/\/favorites$/);
+  await expect(favorites).toHaveAttribute('aria-pressed', 'true');
+
+  await agenda.getByRole('button', { name }).click();
+  await expect(agenda.getByText('Пока нет сохранённых концертов.')).toBeVisible();
+  await page.goto('/profile');
+  await expect(saved).toBeVisible();
+  await expect(saved.getByRole('link', { name: /Machine Girl/ })).toHaveCount(0);
+});
+
+test('администратор даёт доступ артисту, возвращает афишу с замечанием и публикует исправления', async ({ page, browser, request }) => {
+  const adminEmail = newEmail(), artistEmail = newEmail();
+  for (const [email, name] of [[adminEmail, 'Модератор'], [artistEmail, 'Артист']]) {
+    const response = await request.post(apiOrigin + '/api/accounts', {
+      headers: { 'X-Afisha-Request': '1' }, data: { name, email, password },
+    });
+    expect(response.status()).toBe(201);
+  }
+  const { accountByEmail, grantAdministrator } = await import('../../Server/db/accounts.js');
+  grantAdministrator(accountByEmail(adminEmail).id);
+  async function login(screen, email, path) {
+    await screen.goto(path);
+    await screen.getByLabel('Электронная почта').fill(email);
+    await screen.getByLabel('Пароль').fill(password);
+    await screen.getByRole('button', { name: 'Войти', exact: true }).click();
+  }
+
+  await login(page, adminEmail, '/admin');
+  await expect(page.getByRole('heading', { name: 'Кабинет администратора' })).toBeVisible();
+  await page.getByRole('button', { name: 'Аккаунты', exact: true }).click();
+  await page.getByLabel('Почта или номер аккаунта').fill(artistEmail);
+  await page.getByRole('button', { name: 'Найти', exact: true }).click();
+  await page.getByRole('button', { name: 'Выдать роль артиста' }).click();
+  await expect(page.getByRole('status')).toHaveText('Роль артиста выдана.');
+
+  const artist = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await login(artist, artistEmail, '/artist');
+  await artist.getByRole('button', { name: 'Новая афиша' }).click();
+  const data = {
+    'Название концерта': 'Афиша для проверки', 'Исполнитель': 'Тестовый артист', 'Жанр или формат': 'Лайв',
+    'Город': 'Париж', 'Площадка': 'Тестовый зал', 'Дата': '2099-12-10', 'Время': '20:00',
+    'HTTPS-ссылка на обложку': 'https://example.org/cover.jpg',
+    'HTTPS-ссылка на страницу организатора': 'https://example.org/concert',
+    'Описание': 'Первое описание.',
+  };
+  for (const [label, value] of Object.entries(data)) await artist.getByLabel(label, { exact: true }).fill(value);
+  await artist.getByLabel('Музыкальное направление').selectOption('modern');
+  const submit = artist.getByRole('button', { name: 'Отправить на проверку' });
+  await submit.click();
+  await expect(artist.getByRole('status')).toHaveText('Афиша отправлена на проверку.');
+  expect(await artist.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.getByRole('button', { name: 'Заявки', exact: true }).click();
+  await page.getByRole('button', { name: /Афиша для проверки/ }).click();
+  await page.getByLabel('Замечание для артиста').fill('Уточните программу.');
+  await page.getByRole('button', { name: 'Вернуть на доработку' }).click();
+  await expect(page.getByText('Афиша возвращена артисту.')).toBeVisible();
+
+  await artist.getByRole('button', { name: 'Обновить список' }).click();
+  await artist.getByRole('button', { name: /Афиша для проверки/ }).click();
+  await expect(artist.getByText('Замечание · Уточните программу.')).toBeVisible();
+  await artist.getByLabel('Описание').fill('Уточнённая программа.');
+  await submit.click();
+  await expect(artist.getByRole('status')).toHaveText('Афиша отправлена на проверку.');
+  await page.getByRole('button', { name: 'Обновить список' }).click();
+  await page.getByRole('button', { name: /Афиша для проверки/ }).click();
+  await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+  await page.getByRole('button', { name: 'Подтвердить публикацию' }).click();
+  await expect(page.getByText('Афиша опубликована.')).toBeVisible();
+  await page.getByRole('button', { name: 'Проверено', exact: true }).click();
+  await page.getByRole('button', { name: /Афиша для проверки.*Опубликовано/ }).click();
+  await page.getByRole('link', { name: 'Открыть в афише' }).click();
+  await expect(page.getByRole('dialog', { name: 'Афиша для проверки' })).toContainText('Уточнённая программа.');
+  await artist.close();
+});
+
 test('TC-01 — гость регистрируется, покупает билет и возвращает его после обновления', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/events/machine');
@@ -282,7 +405,7 @@ test('треугольник на втором слайде открывает �
   expect(after?.height).toBe(before?.height);
 });
 
-test('карусель ждёт готовности новой обложки перед сменой подписи и сохраняет размер', async ({ page }) => {
+test('карусель ждёт готовности новой обложки и показывает одну афишу в переходе', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const feature = page.locator('#af-feature');
@@ -292,6 +415,7 @@ test('карусель ждёт готовности новой обложки �
   await poster.locator('img').evaluate((img) => img.decode());
   const before = await cover.boundingBox();
   const original = await poster.getAttribute('href');
+  const originalCover = await poster.locator('img').getAttribute('src');
   const originalTitle = await caption.textContent();
 
   // Отпускаем декодирование вручную, чтобы проверить кадр во время загрузки.
@@ -309,11 +433,15 @@ test('карусель ждёт готовности новой обложки �
   await expect(feature).toHaveAttribute('aria-busy', 'true');
   await expect(caption).toHaveText(originalTitle);
   await expect(poster).toHaveAttribute('href', original);
+  await expect(cover.locator('img')).toHaveCount(1);
 
   await page.evaluate(() => document.dispatchEvent(new Event('release-test-poster')));
   await expect(poster).not.toHaveAttribute('href', original);
   await expect(caption).not.toHaveText(originalTitle);
   await expect(feature).toHaveAttribute('aria-busy', 'false');
+  await expect(cover.locator('img')).toHaveCount(1);
+  await expect(cover.locator('img')).not.toHaveAttribute('src', originalCover);
+  await expect(feature.locator('.af-spot-copy:visible')).toHaveCount(1);
   await expect(poster).toHaveCSS('animation-name', 'af-spot-in');
   const after = await cover.boundingBox();
   expect(after?.width).toBe(before?.width);

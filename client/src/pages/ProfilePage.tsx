@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../auth/SessionContext';
 import { api, ApiError, errorText } from '../api';
 import { paths } from '../routes/paths';
 import { PageDialog } from '../components/PageDialog';
+import { BookmarkButton } from '../components/BookmarkButton';
 import { dateLabel, today } from '../utils/concerts';
 import type { Ticket } from '../types';
 
@@ -30,9 +31,16 @@ export function ProfilePage() {
   }
   if (!session?.user) return null;
   const issued = !notice && session.tickets.some((t) => t.number === state?.issued);
+  const saved = session.savedConcerts ?? [];
   return (
     <PageDialog title="Профиль">
       <NameEditor key={session.user.name} name={session.user.name} />
+      {session.user.role === 'admin' && (
+        <Link className="af-staff-profile-link" to={paths.admin}>Кабинет администратора</Link>
+      )}
+      {session.user.role === 'artist' && (
+        <Link className="af-staff-profile-link" to={paths.artist}>Мои концерты</Link>
+      )}
       {issued && <p className="af-ticket-issued" role="status">Билет № {ticketNumber(state.issued)} оформлен.</p>}
       <p role="status" className="af-form-message">
         {notice}
@@ -52,6 +60,22 @@ export function ProfilePage() {
         ) : (
           <p className="af-muted">Здесь появятся билеты после покупки.</p>
         )}
+      </section>
+      <section className="af-profile-saved" aria-labelledby="af-saved-title">
+        <h3 id="af-saved-title">Сохранённые концерты</h3>
+        {saved.length ? (
+          <ul>
+            {saved.map((event) => (
+              <li key={event.id} className="af-card-heading">
+                <div>
+                  <Link to={paths.event(event.id)}>{event.title}</Link>
+                  <p className="af-muted">{[dateLabel(event), event.city, event.place].filter(Boolean).join(' · ')}</p>
+                </div>
+                <BookmarkButton event={event} />
+              </li>
+            ))}
+          </ul>
+        ) : <p className="af-muted">Здесь появятся концерты, которые ты сохранишь.</p>}
       </section>
       <button className="af-text-button" onClick={logout} disabled={busy}>
         Выйти

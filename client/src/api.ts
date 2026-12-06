@@ -1,4 +1,7 @@
-import type { Concert, Credentials, Review, Seat, SeatMap, Session } from './types';
+import type {
+  Concert, Credentials, ManagedAccount, Review, ReviewDecision, Seat, SeatMap,
+  Session, Submission, SubmissionContent,
+} from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -69,6 +72,22 @@ export const api = {
   saveReview: (id: string, body: string, score: number) =>
     request<Review[]>('/reviews/' + encodeURIComponent(id), 'PUT', { body, score }),
   deleteReview: (id: string) => request<Review[]>('/reviews/' + encodeURIComponent(id), 'DELETE'),
+  setBookmark: (id: string, saved: boolean) =>
+    request<{ saved: boolean }>('/bookmarks/' + encodeURIComponent(id), saved ? 'PUT' : 'DELETE'),
+  artistEvents: () => request<Submission[]>('/artist/events'),
+  createDraft: (content: SubmissionContent) => request<Submission>('/artist/events', 'POST', content),
+  saveDraft: (id: string, revision: number, content: SubmissionContent) =>
+    request<Submission>('/artist/events/' + encodeURIComponent(id), 'PATCH', { revision, content }),
+  submitDraft: (id: string, revision: number) =>
+    request<Submission>('/artist/events/' + encodeURIComponent(id) + '/submit', 'POST', { revision }),
+  submissions: (reviewed: boolean) =>
+    request<Submission[]>('/admin/submissions' + (reviewed ? '?status=reviewed' : '')),
+  decideSubmission: (id: string, revision: number, decision: ReviewDecision, comment: string) =>
+    request<{ status: ReviewDecision }>('/admin/submissions/' + encodeURIComponent(id) + '/decision',
+      'POST', { revision, decision, comment }),
+  findAccount: (query: string) => request<ManagedAccount>('/admin/accounts?q=' + encodeURIComponent(query)),
+  setArtistRole: (id: number, role: 'artist' | 'viewer') =>
+    request<ManagedAccount>('/admin/accounts/' + id + '/role', 'PATCH', { role }),
 };
 export function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'Ошибка запроса.';

@@ -7,6 +7,7 @@ import { PageDialog } from '../components/PageDialog';
 import { RatingPanel } from '../components/RatingPanel';
 import { ReviewPanel } from '../components/ReviewPanel';
 import { ConcertGallery, galleryArtworks } from '../components/ConcertGallery';
+import { BookmarkButton } from '../components/BookmarkButton';
 
 export function ConcertPage() {
   const events = useOutletContext<Concert[]>();
@@ -14,9 +15,9 @@ export function ConcertPage() {
   const { hash } = useLocation();
   const event = events.find((e) => e.id === eventId);
   useEffect(() => {
-    if (hash === '#rating' || hash === '#reviews') {
+    if (hash === '#rating' || hash === '#reviews' || hash === '#bookmark') {
       const frame = requestAnimationFrame(() =>
-        document.getElementById(hash.slice(1))?.scrollIntoView({ block: hash === '#rating' ? 'center' : 'start' }),
+        document.getElementById(hash.slice(1))?.scrollIntoView({ block: hash === '#reviews' ? 'start' : 'center' }),
       );
       return () => cancelAnimationFrame(frame);
     }
@@ -55,7 +56,7 @@ function ConcertDetails({ event }: { event: Concert }) {
       backdrop={
         <div className="af-dialog-wash" aria-hidden="true">
           {[...new Set(artworks)].map((src) => (
-            <img key={src} src={src} alt="" data-active={src === backdrop} />
+            <img key={src} className="af-wash-image" src={src} alt="" data-active={src === backdrop} />
           ))}
         </div>
       }
@@ -70,20 +71,17 @@ function ConcertDetails({ event }: { event: Concert }) {
       </p>
       <p>{event.desc}</p>
       <RatingPanel eventId={event.id} />
-      <div className="af-event-actions">
-        {!archive && (
+      <div id="bookmark" className="af-event-actions">
+        {archive ? (
+          <a className="af-source-link" href={event.source} target="_blank" rel="noopener noreferrer">
+            Страница события
+          </a>
+        ) : (
           <Link className="af-ticket-link" to={paths.checkout(event.id)}>
             Купить билет
           </Link>
         )}
-        <a
-          className="af-source-link"
-          href={new URL((!archive && event.ticketUrl) || event.source, event.source).href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {archive ? 'Страница события' : 'У организатора'}
-        </a>
+        <BookmarkButton key={event.id} event={event} label={archive ? 'Сохранить' : 'Хочу пойти'} />
       </div>
       <ReviewPanel eventId={event.id} />
     </PageDialog>

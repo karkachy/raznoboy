@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { calendarDays, filterConcerts, splitByDate } from '../utils/concerts';
-import { returnPath, signInFor } from '../routes/paths';
-import { concert } from './fixtures';
+import { calendarDays, filterConcerts, splitByDate } from '../../utils/concerts';
+import { returnPath, signInFor } from '../../routes/paths';
+import { concert } from '../fixtures';
 
 const rennes = { ...concert, id: 'rennes', title: 'Rêves Tour', city: 'Ренн', genre: 'underground', place: 'L’Étage' };
 const events = [concert, rennes];
@@ -42,8 +42,8 @@ describe('Даты', () => {
 });
 
 describe('Возврат после входа', () => {
-  it('восстанавливает адрес покупки или оценки выбранного концерта', () => {
-    for (const target of ['/events/witcher/checkout', '/events/witcher#rating']) {
+  it('возвращает в избранное, к покупке или к оценке выбранного концерта', () => {
+    for (const target of ['/favorites', '/events/witcher/checkout', '/events/witcher#rating']) {
       const loginUrl = new URL(signInFor(target), 'http://localhost');
       expect(returnPath(loginUrl.search)).toBe(target);
     }

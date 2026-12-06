@@ -1,0 +1,260 @@
+.af.af-staff {
+  min-height: 100dvh;
+}
+
+.af .af-staff-main {
+  padding-bottom: 4rem;
+}
+
+.af .af-staff-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  min-height: 5rem;
+  border-bottom: 1px solid #33352f;
+}
+
+.af .af-staff-brand {
+  margin-right: auto;
+}
+
+.af .af-staff-brand img {
+  display: block;
+  width: clamp(5.5rem, 14vw, 9.5rem);
+  height: auto;
+}
+
+.af .af-staff-main h1 {
+  margin: clamp(1.75rem, 5vw, 4rem) 0 1.75rem;
+  font: 700 clamp(2rem, 5vw, 3.5rem)/1.08 var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.af .af-staff-main h2 {
+  font: 700 clamp(1.35rem, 3vw, 2rem)/1.15 var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.af :is(.af-staff-nav, .af-staff-detail) a,
+.af .af-staff-profile-link {
+  color: var(--acid);
+  text-underline-offset: .24em;
+}
+
+.af .af-staff-profile-link {
+  display: inline-block;
+  margin-top: .9rem;
+}
+
+.af .af-staff-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9rem 1.4rem;
+}
+
+.af .af-staff-switch button {
+  padding: .5rem 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+}
+
+.af .af-staff-switch button[aria-pressed=true] {
+  color: var(--acid);
+  border-color: currentColor;
+}
+
+.af .af-staff-grid {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.2fr);
+  gap: 1.8rem clamp(1.5rem, 6vw, 5rem);
+  margin-top: 1.8rem;
+  align-items: start;
+}
+
+.af .af-staff-list ul {
+  margin: .85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.af .af-staff-list li button {
+  display: grid;
+  gap: .25rem;
+  width: 100%;
+  padding: .85rem .75rem .85rem 1rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #33352f;
+  border-left: 2px solid transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.af .af-staff-list li button[aria-pressed=true] {
+  background: #d6fb630a;
+  border-left-color: var(--acid);
+}
+
+.af .af-staff-list li span {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.af .af-staff-feedback {
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+  margin: .85rem 0;
+}
+
+.af .af-staff-main [role=alert] {
+  color: #ffb1a3;
+}
+
+.af .af-staff-main [role=status],
+.af .af-staff-status {
+  color: var(--acid);
+}
+
+.af .af-staff-detail,
+.af .af-staff-decision,
+.af .af-staff-accounts {
+  display: grid;
+  gap: .9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.af .af-staff-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: 1.3rem;
+  align-items: start;
+}
+
+.af .af-staff-preview img {
+  display: block;
+  width: 100%;
+  max-height: 14rem;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.af .af-staff-preview > div {
+  display: grid;
+  gap: .3rem;
+}
+
+.af .af-staff-description,
+.af .af-staff-note {
+  white-space: pre-wrap;
+}
+
+.af .af-staff-note {
+  border-left: 2px solid var(--acid);
+  padding: .2rem .75rem;
+}
+
+.af .af-staff-editor fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.af .af-staff-span {
+  grid-column: 1 / -1;
+}
+
+.af .af-staff-main label {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.af .af-staff-main :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .55rem .65rem;
+  border: 1px solid #68695e;
+  border-radius: 0;
+  background: #10110e;
+  color: var(--text);
+  font: inherit;
+}
+
+.af .af-staff-main textarea {
+  resize: vertical;
+}
+
+.af .af-staff-actions {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-top: .65rem;
+}
+
+.af .af-staff-accounts {
+  max-width: 42rem;
+  margin-top: 1.8rem;
+}
+
+.af .af-staff-account-form,
+.af .af-staff-account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.15rem;
+  align-items: end;
+}
+
+.af .af-staff-account-form label,
+.af .af-staff-account > div {
+  flex: 1 1 16rem;
+}
+
+.af .af-staff-account {
+  border-top: 1px solid #33352f;
+  padding-top: 1.2rem;
+}
+
+.af :is(.af-staff-button, .af-staff-actions button) {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: .55rem .85rem;
+  border: 1px solid #7d805e;
+  border-radius: 0;
+  background: transparent;
+  color: var(--acid);
+}
+
+.af :is(.af-staff-button, .af-staff-actions button):hover:enabled {
+  border-color: var(--acid);
+  background: #d6fb6312;
+}
+
+@media (max-width: 700px) {
+  .af .af-staff-main {
+    width: calc(100% - 2rem);
+  }
+
+  .af .af-staff-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 440px) {
+  .af .af-staff-editor fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .af .af-staff-preview {
+    grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+  }
+}
