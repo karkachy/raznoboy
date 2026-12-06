@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { pbkdf2Sync } from 'node:crypto';
 import { test } from 'node:test';
-import { hashPassword, verifyPassword } from '../utils/passwords.js';
+import { hashPassword, verifyPassword } from '../../utils/passwords.js';
 
 test('новые пароли получают разные соли и проверяются по сохранённому хешу', async () => {
   const password = 'new-account-test-password';
@@ -35,4 +35,13 @@ test('повреждённый хеш старого формата отклон
   bytes.writeUInt32BE(1000, 5);
   bytes.writeUInt32BE(16, 9);
   assert.equal(await verifyPassword('test-password', bytes.toString('base64')), false);
+});
+
+test('повреждённая запись scrypt отклоняется без исключения', async () => {
+  const password = 'test-password';
+  const valid = await hashPassword(password);
+  const [, salt, hash] = valid.split(':');
+  for (const stored of ['scrypt:', `scrypt:${salt}`, `scrypt:${salt}:${hash.slice(0, -1)}`, valid + ':лишнее']) {
+    assert.equal(await verifyPassword(password, stored), false);
+  }
 });

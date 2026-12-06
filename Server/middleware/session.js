@@ -12,8 +12,9 @@ export function readSession(req, res, next) {
     typeof token === 'string'
       ? db
           .prepare(
-            `SELECT a.Id AS id,a.Name AS name
-    FROM Sessions s JOIN Accounts a ON a.Id=s.AccountId WHERE TokenHash=? AND ExpiresAt>?`,
+            `SELECT a.Id AS id,a.Name AS name,COALESCE(r.Role,'viewer') AS role
+    FROM Sessions s JOIN Accounts a ON a.Id=s.AccountId
+    LEFT JOIN AccountRoles r ON r.AccountId=a.Id WHERE TokenHash=? AND ExpiresAt>?`,
           )
           .get(digest(token), Date.now())
       : null;
@@ -22,6 +23,13 @@ export function readSession(req, res, next) {
 export function requireUser(req, res, next) {
   if (!req.user) return res.status(401).json({ error: 'Для этого действия войдите в аккаунт.' });
   next();
+}
+export function requireRole(role) {
+  return (req, res, next) => {
+    if (!req.user) return requireUser(req, res, next);
+    if (req.user.role !== role) return res.status(403).json({ error: 'У аккаунта нет доступа к этому разделу.' });
+    next();
+  };
 }
 export function endSession(req, res) {
   const token = req.cookies[cookie];

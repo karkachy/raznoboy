@@ -10,7 +10,7 @@ after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3, ret
 
 test('старая таблица Tickets без AUTOINCREMENT пересоздаётся без потери билетов', async () => {
   // Старая база: та же схема, но номер билета без AUTOINCREMENT, и в ней два билета.
-  const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
+  const schema = readFileSync(new URL('../../db/schema.sql', import.meta.url), 'utf8');
   const old = new DatabaseSync(path.join(directory, 'afisha.db'));
   old.exec(schema.replace('PRIMARY KEY AUTOINCREMENT', 'PRIMARY KEY'));
   old.exec('DROP TABLE TicketSeats');
@@ -22,8 +22,8 @@ test('старая таблица Tickets без AUTOINCREMENT пересозд�
   old.close();
 
   process.env.AFISHA_DATA_DIR = directory;
-  const { db } = await import('../db/connection.js');
-  const { initializeDatabase } = await import('../db/seed.js');
+  const { db } = await import('../../db/connection.js');
+  const { initializeDatabase } = await import('../../db/seed.js');
   initializeDatabase();
   try {
     const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE name='Tickets'").get();
@@ -40,8 +40,8 @@ test('старая таблица Tickets без AUTOINCREMENT пересозд�
     // Повторный запуск сервера ничего не ломает.
     initializeDatabase();
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM Tickets').get().n, 2);
-    const { issueTicket, snapshot } = await import('../db/viewer.js');
-    const { findEvent } = await import('../db/events.js');
+    const { issueTicket, snapshot } = await import('../../db/viewer.js');
+    const { findEvent } = await import('../../db/events.js');
     assert.equal(issueTicket(findEvent('witcher'), 1, 'new-order', { row: 5, number: 7 }), true);
     assert.deepEqual(snapshot({ id: 1, name: 'Аня' }).tickets.map((ticket) => ticket.seat), [
       { row: 5, number: 7 }, null, null,

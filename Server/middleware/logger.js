@@ -29,11 +29,12 @@ export function logRequests(req, res, next) {
   res.on('finish', () => {
     const ms = (performance.now() - started).toFixed(1);
     const user = req.user ? 'user=' + req.user.id : 'guest';
-    writeLog([req.method, req.originalUrl, res.statusCode, ms + 'ms', user].join(' '));
+    const url = req.originalUrl.split('?')[0];
+    writeLog([req.method, url, res.statusCode, ms + 'ms', user].join(' '));
     if (showInConsole) {
       const time = new Date().toLocaleTimeString('ru-RU');
       const code = statusColor(res.statusCode) + res.statusCode + '\x1b[0m';
-      console.log(`${time} ${req.method} ${req.originalUrl} → ${code} (${ms} мс, ${user})`);
+      console.log(`${time} ${req.method} ${url} → ${code} (${ms} мс, ${user})`);
     }
   });
   next();

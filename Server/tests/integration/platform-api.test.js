@@ -18,8 +18,8 @@ before(async () => {
   process.env.AFISHA_DATA_DIR = path.join(root, 'data');
   process.env.AFISHA_HOST = '127.0.0.1';
   process.env.PORT = '0';
-  ({ server } = await import('../index.js'));
-  ({ db } = await import('../db/connection.js'));
+  ({ server } = await import('../../index.js'));
+  ({ db } = await import('../../db/connection.js'));
   if (!server.listening) await once(server, 'listening');
   origin = 'http://127.0.0.1:' + server.address().port;
   db.prepare('UPDATE EventDetails SET date=? WHERE Id=?').run('2099-11-25', 'machine');

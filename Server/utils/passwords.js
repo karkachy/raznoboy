@@ -10,10 +10,12 @@ export async function hashPassword(password) {
 }
 export async function verifyPassword(password, stored) {
   if (stored.startsWith('scrypt:')) {
-    const [, salt, hash] = stored.split(':');
+    const parts = /^scrypt:([0-9a-f]{32}):([0-9a-f]{128})$/i.exec(stored);
+    if (!parts) return false;
+    const [, salt, hash] = parts;
     const expected = Buffer.from(hash, 'hex');
     const key = await derive(password, Buffer.from(salt, 'hex'), 64);
-    return expected.length === key.length && timingSafeEqual(key, expected);
+    return timingSafeEqual(key, expected);
   }
   // Аккаунты прежней версии используют формат ASP.NET Identity V3.
   const bytes = Buffer.from(stored, 'base64');

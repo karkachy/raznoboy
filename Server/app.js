@@ -10,6 +10,9 @@ import { eventRoutes } from './routes/events.js';
 import { ticketRoutes } from './routes/tickets.js';
 import { ratingRoutes } from './routes/ratings.js';
 import { reviewRoutes } from './routes/reviews.js';
+import { bookmarkRoutes } from './routes/bookmarks.js';
+import { artistRoutes } from './routes/artist.js';
+import { adminRoutes } from './routes/admin.js';
 import { mountWeb } from './web.js';
 
 initializeDatabase();
@@ -26,6 +29,9 @@ app.use('/api/events', eventRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/ratings', ratingRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/bookmarks', bookmarkRoutes);
+app.use('/api/artist', artistRoutes);
+app.use('/api/admin', adminRoutes);
 // Сайт открывается на клиенте, а сервер отвечает только данными.
 if (webRoot) mountWeb(app, webRoot);
 else app.get('/', (req, res) => res.json({ message: 'Это сервер API. Сайт открывается на клиенте.', client: clientOrigin }));
@@ -35,7 +41,7 @@ app.use((err, req, res, next) => {
   const status = err.status || 500;
   if (status >= 500) {
     console.error(err);
-    writeLog('ERROR ' + req.method + ' ' + req.originalUrl + ' ' + (err.stack || err));
+    writeLog('ERROR ' + req.method + ' ' + req.originalUrl.split('?')[0] + ' ' + (err.stack || err));
   }
   res
     .status(status)

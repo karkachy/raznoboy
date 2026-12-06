@@ -3,9 +3,9 @@ import { requireUser } from '../middleware/session.js';
 import { findEvent } from '../db/events.js';
 import { deleteTicket, findTicket, issueTicket, occupiedSeats, snapshot } from '../db/viewer.js';
 import { today } from '../config.js';
+import { hall, isHallSeat, ticketRequestId } from '../utils/input.js';
 
 export const ticketRoutes = Router();
-const hall = { rowCount: 6, seatsPerRow: 8 };
 
 ticketRoutes.get('/:eventId/seats', requireUser, (req, res) => {
   const event = findEvent(req.params.eventId);
@@ -16,17 +16,16 @@ ticketRoutes.get('/:eventId/seats', requireUser, (req, res) => {
 ticketRoutes.post('/:eventId', requireUser, (req, res, next) => {
   try {
     const event = findEvent(req.params.eventId);
-    const requestId = req.body?.requestId;
-    if (typeof requestId !== 'string' || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(requestId))
+    const requestId = ticketRequestId(req.body?.requestId);
+    if (!requestId)
       return res.status(400).json({ error: 'Откройте оформление заново.' });
     if (!event) return res.status(404).json({ error: 'Концерт не найден.' });
     if (event.date < today()) return res.status(409).json({ error: 'Концерт уже в архиве.' });
     const seat = req.body?.seat;
-    if (!Number.isInteger(seat?.row) || seat.row < 1 || seat.row > hall.rowCount ||
-        !Number.isInteger(seat?.number) || seat.number < 1 || seat.number > hall.seatsPerRow) {
+    if (!isHallSeat(seat)) {
       return res.status(400).json({ error: 'Выберите место на схеме зала.' });
     }
-    if (!issueTicket(event, req.user.id, requestId.toLowerCase(), seat)) {
+    if (!issueTicket(event, req.user.id, requestId, seat)) {
       return res.status(409).json({ error: 'Это место уже заняли. Выберите другое.' });
     }
     res.json(snapshot(req.user));

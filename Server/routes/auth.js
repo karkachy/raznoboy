@@ -5,6 +5,7 @@ import { createAccount, accountByEmail, renameAccount } from '../db/accounts.js'
 import { snapshot } from '../db/viewer.js';
 import { hashPassword, verifyPassword } from '../utils/passwords.js';
 import { beginSession, endSession, requireUser } from '../middleware/session.js';
+import { accountName, loginInput, registrationInput } from '../utils/input.js';
 
 export const authRoutes = Router();
 const limit = rateLimit({
@@ -25,21 +26,12 @@ authRoutes.get('/session', (req, res, next) => {
 });
 authRoutes.post('/accounts', limit, async (req, res, next) => {
   try {
-    const { name, email, password } = req.body ?? {};
-    if (
-      typeof name !== 'string' ||
-      !name.trim() ||
-      name.trim().length > 30 ||
-      typeof email !== 'string' ||
-      email.trim().length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-      typeof password !== 'string' ||
-      password.length < 8 ||
-      password.length > 128
-    ) {
+    const input = registrationInput(req.body);
+    if (!input) {
       return res.status(400).json({ error: 'Укажите имя, почту и пароль длиной от 8 до 128 символов.' });
     }
-    const user = createAccount(name.trim(), email.trim().toLowerCase(), await hashPassword(password));
+    const { name, email, password } = input;
+    const user = createAccount(name, email, await hashPassword(password));
     if (!user) return res.status(409).json({ error: 'Эта почта уже зарегистрирована.' });
     beginSession(req, res, user);
     res.status(201).json(snapshot(user));
@@ -49,11 +41,11 @@ authRoutes.post('/accounts', limit, async (req, res, next) => {
 });
 authRoutes.post('/login', limit, async (req, res, next) => {
   try {
-    const { email, password } = req.body ?? {};
-    if (typeof email !== 'string' || typeof password !== 'string' || !password || password.length > 128)
+    const input = loginInput(req.body);
+    if (!input)
       return res.status(400).json({ error: 'Проверьте почту и пароль.' });
-    const user = accountByEmail(email.trim().toLowerCase());
-    const valid = await verifyPassword(password, user?.hash ?? dummyHash);
+    const user = accountByEmail(input.email);
+    const valid = await verifyPassword(input.password, user?.hash ?? dummyHash);
     if (!user || !valid) return res.status(401).json({ error: 'Неверная почта или пароль.' });
     beginSession(req, res, user);
     res.json(snapshot(user));
@@ -63,10 +55,10 @@ authRoutes.post('/login', limit, async (req, res, next) => {
 });
 authRoutes.patch('/account', requireUser, (req, res, next) => {
   try {
-    const name = req.body?.name;
-    if (typeof name !== 'string' || !name.trim() || name.trim().length > 30)
+    const name = accountName(req.body?.name);
+    if (!name)
       return res.status(400).json({ error: 'Имя должно содержать от 1 до 30 символов.' });
-    res.json(snapshot(renameAccount(req.user.id, name.trim())));
+    res.json(snapshot(renameAccount(req.user.id, name)));
   } catch (err) {
     next(err);
   }

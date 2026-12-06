@@ -1,4 +1,5 @@
 import { db } from './connection.js';
+import { listBookmarks } from './bookmarks.js';
 
 export function snapshot(user) {
   const ratings = db
@@ -25,7 +26,12 @@ export function snapshot(user) {
           seat: seatRow === null ? null : { row: seatRow, number: seatNumber },
         }))
     : [];
-  return { user: user ? { name: user.name } : null, ratings, tickets };
+  return {
+    user: user ? { name: user.name, role: user.role } : null,
+    ratings,
+    tickets,
+    savedConcerts: user ? listBookmarks(user.id) : [],
+  };
 }
 
 export function saveRating(eventId, accountId, score) {

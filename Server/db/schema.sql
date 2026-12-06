@@ -1,12 +1,22 @@
 CREATE TABLE IF NOT EXISTS Accounts (
   Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, Email TEXT NOT NULL UNIQUE, PasswordHash TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS AccountRoles (
+  AccountId INTEGER PRIMARY KEY REFERENCES Accounts(Id) ON DELETE CASCADE,
+  Role TEXT NOT NULL CHECK(Role IN ('artist', 'admin'))
+);
 CREATE TABLE IF NOT EXISTS Concerts (Id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS EventDetails (
   Id TEXT PRIMARY KEY REFERENCES Concerts(Id), title TEXT NOT NULL, genre TEXT NOT NULL, kind TEXT NOT NULL,
   city TEXT NOT NULL, date TEXT NOT NULL, time TEXT, place TEXT NOT NULL, cover TEXT NOT NULL,
   artist TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, credit TEXT NOT NULL,
   featured INTEGER NOT NULL, ticketUrl TEXT, coverPosition TEXT, dateLabel TEXT
+);
+CREATE TABLE IF NOT EXISTS EventBookmarks (
+  AccountId INTEGER NOT NULL REFERENCES Accounts(Id) ON DELETE CASCADE,
+  ConcertId TEXT NOT NULL REFERENCES Concerts(Id) ON DELETE CASCADE,
+  SavedAt INTEGER NOT NULL,
+  PRIMARY KEY(AccountId, ConcertId)
 );
 CREATE TABLE IF NOT EXISTS SeedVotes (
   ConcertId TEXT NOT NULL REFERENCES Concerts(Id), Slot INTEGER NOT NULL,
@@ -39,4 +49,19 @@ CREATE TABLE IF NOT EXISTS TicketSeats (
 );
 CREATE TABLE IF NOT EXISTS Sessions (
   TokenHash TEXT PRIMARY KEY, AccountId INTEGER NOT NULL REFERENCES Accounts(Id), ExpiresAt INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS EventSubmissions (
+  Id TEXT PRIMARY KEY, OwnerId INTEGER NOT NULL REFERENCES Accounts(Id),
+  Status TEXT NOT NULL CHECK(Status IN ('draft', 'pending', 'returned', 'published')),
+  Revision INTEGER NOT NULL DEFAULT 0, Content TEXT NOT NULL,
+  UpdatedAt INTEGER NOT NULL, SubmittedAt INTEGER
+);
+CREATE INDEX IF NOT EXISTS EventSubmissionsOwner ON EventSubmissions(OwnerId);
+CREATE INDEX IF NOT EXISTS EventSubmissionsStatus ON EventSubmissions(Status, SubmittedAt);
+CREATE TABLE IF NOT EXISTS SubmissionDecisions (
+  SubmissionId TEXT NOT NULL REFERENCES EventSubmissions(Id),
+  Revision INTEGER NOT NULL, ModeratorId INTEGER NOT NULL REFERENCES Accounts(Id),
+  Decision TEXT NOT NULL CHECK(Decision IN ('published', 'returned')),
+  Comment TEXT NOT NULL, Content TEXT NOT NULL, DecidedAt INTEGER NOT NULL,
+  PRIMARY KEY(SubmissionId, Revision)
 );
