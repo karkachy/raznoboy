@@ -258,3 +258,26 @@
     grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
   }
 }
+
+.af-support-thread,
+.af-support-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.af-support-message {
+  white-space: pre-wrap;
+}
+
+.af .af-support-panel textarea {
+  display: block;
+  width: 100%;
+  min-height: 6rem;
+  margin-top: 5px;
+  padding: 8px;
+  border: 1px solid #696b61;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}

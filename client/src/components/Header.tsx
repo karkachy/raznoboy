@@ -55,9 +55,6 @@ export function Header({ query, city, cities, onQuery, onCity }: Props) {
         poster="/art/header-lava-poster.jpg"
       />
       <div className="af-wrap af-top">
-        <Link to={paths.home} className="af-brand" aria-label="Разнобой">
-          <img src="/art/brand-logo.webp" alt="" width={540} height={248} />
-        </Link>
         <label className="af-search">
           <span className="af-sr">Поиск событий</span>
           <input

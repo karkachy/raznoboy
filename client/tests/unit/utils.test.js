@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { ratingColor } from '../../utils/concerts';
-import { newRequestId } from '../../utils/requestId';
+import { ratingColor } from '../../src/utils/concerts';
+import { newRequestId } from '../../src/utils/requestId';
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -71,7 +71,7 @@ npm.cmd start
 |---|---|---|
 | `npm run test:unit` | `client/` | Проверяет поиск, даты, маршруты, оценку, UUID и HTTP-адаптер отдельно от интерфейса |
 | `npm run test:unit` | `Server/` | Проверяет серверные входные данные, CORS и пароли отдельно от Express и SQLite |
-| `npm run test:component` | `client/` | Проверяет React-компоненты и страницы из `src/tests/component/` |
+| `npm run test:component` | `client/` | Проверяет React-компоненты и страницы из `tests/component/` |
 | `npm run test:integration` | `Server/` | Проверяет HTTP, транзакции и миграцию SQLite из `tests/integration/` |
 | `npm test` | `client/` или `Server/` | Запускает тесты выбранного приложения |
 | `npm run test:coverage` | `client/` | Печатает покрытие TypeScript и сохраняет HTML-отчёт в `client/coverage/index.html` |
@@ -79,6 +79,10 @@ npm.cmd start
 | `npm run test:browser` | `client/` | Проверяет покупку, поиск, оценки и отзывы в Chromium |
 | `npm run test:qa` | `client/` | Запускает Vitest и Selenium, объединяет покрытые строки в `coverage/qa-summary.json` |
 | `npm run test:platforms` | `client/` | Проверяет один билет в Chromium, реальном окне Electron и Android WebView |
+
+Серверные тесты находятся в `Server/tests/unit/` и `Server/tests/integration/`. Интеграционные HTTP-сценарии разложены по функциям в `integration/http/`, а проверки транзакций и миграции SQLite лежат в `integration/sqlite/`. Например, из `Server/` можно запустить только билеты командой `node --test tests/integration/http/tickets.test.js`.
+
+Клиентские тесты находятся в `client/tests/`. Папки `unit/` и `component/` запускаются через Vitest, а внутри `e2e/` лежат наборы `playwright/`, `selenium/` и `platforms/`.
 
 Перед первым запуском Playwright выполни `npx playwright install chromium` в `client/`. Зависимости должны быть установлены в `client/` и `Server/`. На Windows Selenium использует Microsoft Edge. Если Selenium Manager не смог загрузить драйвер, задай `SE_DRIVER_PATH` с путём к совместимому `msedgedriver.exe`. Тесты поднимают сервер с временной SQLite.
 
@@ -99,7 +103,7 @@ npm.cmd start
 | `desktop/main.js` | Окно Electron, меню и профили хранения сессии |
 | `mobile/app/src/main/` | Android-приложение, WebView и навигация системной кнопкой |
 | `Server/index.js`, `Server/routes/` | Запуск Express и отдельные маршруты аккаунтов, концертов, билетов и оценок |
-| `Server/middleware/session.js` | Чтение cookie и проверка входа для закрытых операций |
+| `Server/middleware/session.js` | Проверка JWT из HttpOnly cookie и действующей сессии в SQLite |
 | `Server/middleware/cors.js` | Разрешение запросов от клиента с порта 5173 |
 | `Server/middleware/logger.js` | Вывод каждого запроса к API с кодом ответа в терминал и запись в `Server/logs/requests.log`, включая ошибки 500 |
 | `Server/db/` | Всё про базу данных: подключение, SQL-запросы, начальные данные (`seeds/`) |

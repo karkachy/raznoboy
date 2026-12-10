@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calendarDays, filterConcerts, splitByDate } from '../../utils/concerts';
-import { returnPath, signInFor } from '../../routes/paths';
+import { calendarDays, filterConcerts, splitByDate } from '../../src/utils/concerts';
+import { returnPath, signInFor } from '../../src/routes/paths';
 import { concert } from '../fixtures';
 
 const rennes = { ...concert, id: 'rennes', title: 'Rêves Tour', city: 'Ренн', genre: 'underground', place: 'L’Étage' };

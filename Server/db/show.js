@@ -35,6 +35,7 @@ if (!wanted) {
   // Хеши паролей и сессий не показываются целиком, длинный текст обрезается.
   const hidden = ['PasswordHash', 'TokenHash'];
   const short = (key, value) => {
+    if (key === 'SigningKey') return 'скрыто';
     if (typeof value !== 'string') return value;
     if (hidden.includes(key)) return value.slice(0, 10) + '…';
     return value.length > 40 ? value.slice(0, 39) + '…' : value;

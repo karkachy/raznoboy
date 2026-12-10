@@ -68,7 +68,19 @@ export interface Credentials {
   password: string;
   name?: string;
 }
-export type AccountRole = 'viewer' | 'artist' | 'admin';
+export type AccountRole = 'viewer' | 'artist' | 'admin' | 'support';
+
+export type SupportThreadSummary = {
+  id: number;
+  accountId: number;
+  subject: string;
+  closed: 0 | 1;
+};
+
+export type SupportThread = SupportThreadSummary & {
+  body: string;
+  replies: { id: number; body: string; staff: 0 | 1 }[];
+};
 export type SubmissionStatus = 'draft' | 'pending' | 'returned' | 'published';
 export type ReviewDecision = Extract<SubmissionStatus, 'returned' | 'published'>;
 export type SubmissionContent = Pick<Concert, 'title' | 'artist' | 'genre' | 'kind' | 'city' | 'place'

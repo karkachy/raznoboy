@@ -4,6 +4,7 @@ import { db } from './connection.js';
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 export function initializeDatabase() {
   createTables();
+  migrateAccountRoles();
   const events = JSON.parse(read('./seeds/events.json'));
   const ratings = JSON.parse(read('./seeds/ratings.json'));
   const concert = db.prepare('INSERT OR IGNORE INTO Concerts (Id) VALUES (?)');
@@ -37,6 +38,28 @@ export function initializeDatabase() {
       const scores = ratings[e.id];
       if (scores?.length !== 10) throw new Error('Отсутствуют начальные оценки для ' + e.id);
       scores.forEach((score, slot) => seedVote.run(e.id, slot, score));
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function migrateAccountRoles() {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE name='AccountRoles'").get();
+    if (!sql.includes("'support'")) {
+      db.exec(`
+        ALTER TABLE AccountRoles RENAME TO AccountRolesOld;
+        CREATE TABLE AccountRoles (
+          AccountId INTEGER PRIMARY KEY REFERENCES Accounts(Id) ON DELETE CASCADE,
+          Role TEXT NOT NULL CHECK(Role IN ('artist', 'admin', 'support'))
+        );
+        INSERT INTO AccountRoles SELECT AccountId, Role FROM AccountRolesOld;
+        DROP TABLE AccountRolesOld;
+      `);
     }
     db.exec('COMMIT');
   } catch (error) {

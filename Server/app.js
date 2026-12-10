@@ -13,6 +13,7 @@ import { reviewRoutes } from './routes/reviews.js';
 import { bookmarkRoutes } from './routes/bookmarks.js';
 import { artistRoutes } from './routes/artist.js';
 import { adminRoutes } from './routes/admin.js';
+import { supportRoutes } from './routes/support.js';
 import { mountWeb } from './web.js';
 
 initializeDatabase();
@@ -32,6 +33,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
 app.use('/api/artist', artistRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/support', supportRoutes);
 // Сайт открывается на клиенте, а сервер отвечает только данными.
 if (webRoot) mountWeb(app, webRoot);
 else app.get('/', (req, res) => res.json({ message: 'Это сервер API. Сайт открывается на клиенте.', client: clientOrigin }));

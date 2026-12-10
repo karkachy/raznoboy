@@ -5,6 +5,7 @@ import { api, ApiError, errorText } from '../api';
 import { paths } from '../routes/paths';
 import { PageDialog } from '../components/PageDialog';
 import { BookmarkButton } from '../components/BookmarkButton';
+import { SupportPanel } from '../components/SupportPanel';
 import { dateLabel, today } from '../utils/concerts';
 import type { Ticket } from '../types';
 
@@ -16,6 +17,8 @@ export function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -77,6 +80,16 @@ export function ProfilePage() {
           </ul>
         ) : <p className="af-muted">Здесь появятся концерты, которые ты сохранишь.</p>}
       </section>
+      <details onToggle={(event) => setSupportOpen(event.currentTarget.open)}>
+        <summary>Мои обращения в поддержку</summary>
+        {supportOpen && <SupportPanel />}
+      </details>
+      {session.user.role === 'support' && (
+        <details onToggle={(event) => setQueueOpen(event.currentTarget.open)}>
+          <summary>Очередь техподдержки</summary>
+          {queueOpen && <SupportPanel queue />}
+        </details>
+      )}
       <button className="af-text-button" onClick={logout} disabled={busy}>
         Выйти
       </button>

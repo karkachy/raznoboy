@@ -27,11 +27,16 @@ export function findManagedAccount(query) {
 }
 
 export function setArtistAccess(id, enabled) {
-  if (enabled) {
+  return setAccountRole(id, enabled ? 'artist' : 'viewer', 'artist');
+}
+
+export function setAccountRole(id, role, removeRole = null) {
+  if (role !== 'viewer') {
     db.prepare(`INSERT INTO AccountRoles (AccountId,Role)
-      SELECT Id,'artist' FROM Accounts WHERE Id=? ON CONFLICT(AccountId) DO NOTHING`).run(id);
+      SELECT Id,? FROM Accounts WHERE Id=? ON CONFLICT(AccountId) DO NOTHING`).run(role, id);
   } else {
-    db.prepare("DELETE FROM AccountRoles WHERE AccountId=? AND Role='artist'").run(id);
+    db.prepare("DELETE FROM AccountRoles WHERE AccountId=? AND Role IN ('artist','support') AND (? IS NULL OR Role=?)")
+      .run(id, removeRole, removeRole);
   }
   return findManagedAccount(id);
 }

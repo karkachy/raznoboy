@@ -4,7 +4,7 @@ export const clientOrigin = 'http://localhost:5273';
 export const apiOrigin = 'http://localhost:5298';
 
 export default defineConfig({
-  testDir: './browser-tests',
+  testDir: './tests/e2e/playwright',
   outputDir: './test-results/playwright',
   workers: 1,
   use: {

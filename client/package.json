@@ -8,13 +8,13 @@
     "build:apps": "tsc --noEmit && vite build --mode apps",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:unit": "vitest run src/tests/unit",
-    "test:component": "vitest run src/tests/component",
+    "test:unit": "vitest run tests/unit",
+    "test:component": "vitest run tests/component",
     "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
-    "test:selenium": "node --test e2e/*.test.js",
-    "test:platforms": "node --test e2e/platforms.mjs",
-    "test:qa": "npm run test:coverage && npm run test:selenium && node e2e/coverage.mjs"
+    "test:selenium": "node --test tests/e2e/selenium/*.test.js",
+    "test:platforms": "node --test tests/e2e/platforms/shared-ticket.test.mjs",
+    "test:qa": "npm run test:coverage && npm run test:selenium && node tests/e2e/coverage.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

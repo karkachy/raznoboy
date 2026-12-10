@@ -203,7 +203,12 @@ export function AfishaPage() {
         )}
       </main>
       <footer className="af-wrap af-footer">
-        <img src="/art/brand-logo.webp" alt="Разнобой" width={540} height={248} />
+        <div className="af-logo-stage">
+          <div className="af-logo-turn">
+            <img className="af-logo-front" src="/art/brand-logo.webp" alt="Разнобой" width={540} height={248} />
+            <img className="af-logo-back" src="/art/brand-logo.webp" alt="" aria-hidden="true" width={540} height={248} />
+          </div>
+        </div>
         <span>Афиши и фотографии со страниц организаторов.</span>
       </footer>
       <Outlet context={{ events, error, retry } satisfies CatalogState} />

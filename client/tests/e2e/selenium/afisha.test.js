@@ -47,7 +47,7 @@ before(async () => {
       enforce: 'post',
       transform(code, id) {
         const file = id.replaceAll('\\', '/');
-        if (!file.includes('/src/') || file.includes('/src/tests/') || !/\.tsx?$/.test(file)) return;
+        if (!file.includes('/src/') || !/\.tsx?$/.test(file)) return;
         const instrumenter = createInstrumenter({ esModules: true, produceSourceMap: true });
         const result = instrumenter.instrumentSync(code, file, this.getCombinedSourcemap());
         return { code: result, map: instrumenter.lastSourceMap() };
@@ -58,8 +58,8 @@ before(async () => {
   origin = 'http://localhost:' + vite.httpServer.address().port;
   process.env.AFISHA_DATA_DIR = directory;
   process.env.CLIENT_ORIGIN = origin;
-  ({ app } = await import('../../Server/app.js'));
-  ({ db } = await import('../../Server/db/connection.js'));
+  ({ app } = await import('../../../../Server/app.js'));
+  ({ db } = await import('../../../../Server/db/connection.js'));
   db.prepare('UPDATE EventDetails SET date=? WHERE Id=?').run('2099-11-25', 'machine');
 
   const browser = process.env.SELENIUM_BROWSER ?? (process.platform === 'win32' ? Browser.EDGE : Browser.CHROME);
@@ -190,7 +190,7 @@ test('SEL-07 — доступ к кабинетам, выдача роли, со
   await contains('.af-staff [role=alert]', 'У аккаунта нет доступа');
   await driver.manage().deleteAllCookies();
   const adminEmail = await register('Модератор');
-  const { accountByEmail, grantAdministrator } = await import('../../Server/db/accounts.js');
+  const { accountByEmail, grantAdministrator } = await import('../../../../Server/db/accounts.js');
   grantAdministrator(accountByEmail(adminEmail).id);
 
   async function login(email, route) {

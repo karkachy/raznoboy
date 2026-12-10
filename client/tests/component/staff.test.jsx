@@ -3,9 +3,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { api, ApiError } from '../../api';
-import { SessionProvider } from '../../auth/SessionContext';
-import { AppRoutes } from '../../routes/AppRoutes';
+import { api, ApiError } from '../../src/api';
+import { SessionProvider } from '../../src/auth/SessionContext';
+import { AppRoutes } from '../../src/routes/AppRoutes';
 import { concert } from '../fixtures';
 
 const submission = {

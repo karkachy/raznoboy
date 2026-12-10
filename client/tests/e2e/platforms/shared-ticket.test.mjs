@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { _android, chromium, expect } from '@playwright/test';
 
-const desktop = fileURLToPath(new URL('../../desktop/', import.meta.url));
+const desktop = fileURLToPath(new URL('../../../../desktop/', import.meta.url));
 const packageName = 'org.raznoboy.mobile';
 const result = path.resolve('test-results', 'platforms');
 const nativePort = 5229;
@@ -33,11 +33,11 @@ test('E2E-PL-01 — Android оформляет билет, Web и Electron по�
   const devices = [];
   try {
     process.env.AFISHA_DATA_DIR = path.join(root, 'db');
-    process.env.AFISHA_WEB_ROOT = fileURLToPath(new URL('../dist/', import.meta.url));
+    process.env.AFISHA_WEB_ROOT = fileURLToPath(new URL('../../../dist/', import.meta.url));
     process.env.AFISHA_HOST = '127.0.0.1';
     process.env.PORT = String(nativePort);
-    ({ server } = await import('../../Server/index.js'));
-    ({ db } = await import('../../Server/db/connection.js'));
+    ({ server } = await import('../../../../Server/index.js'));
+    ({ db } = await import('../../../../Server/db/connection.js'));
     if (!server.listening) await once(server, 'listening');
     assert.equal(db.prepare('UPDATE EventDetails SET date=? WHERE Id=?').run('2099-11-25', 'machine').changes, 1);
 

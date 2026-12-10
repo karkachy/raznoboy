@@ -4,12 +4,12 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { api } from '../../api';
-import { SessionProvider } from '../../auth/SessionContext';
-import { ConcertGallery, galleryArtworks } from '../../components/ConcertGallery';
-import { Header } from '../../components/Header';
-import { ReviewPanel } from '../../components/ReviewPanel';
-import { SeatPicker } from '../../components/SeatPicker';
+import { api } from '../../src/api';
+import { SessionProvider } from '../../src/auth/SessionContext';
+import { ConcertGallery, galleryArtworks } from '../../src/components/ConcertGallery';
+import { Header } from '../../src/components/Header';
+import { ReviewPanel } from '../../src/components/ReviewPanel';
+import { SeatPicker } from '../../src/components/SeatPicker';
 import { concert } from '../fixtures';
 
 const hall = { rowCount: 6, seatsPerRow: 8, occupied: [{ row: 2, number: 4 }] };

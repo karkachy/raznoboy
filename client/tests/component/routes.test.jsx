@@ -3,10 +3,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { api, ApiError } from '../../api';
-import { SessionProvider } from '../../auth/SessionContext';
-import { AppRoutes } from '../../routes/AppRoutes';
-import * as dates from '../../utils/concerts';
+import { api, ApiError } from '../../src/api';
+import { SessionProvider } from '../../src/auth/SessionContext';
+import { AppRoutes } from '../../src/routes/AppRoutes';
+import * as dates from '../../src/utils/concerts';
 import { concert } from '../fixtures';
 
 const day = '2026-11-20';

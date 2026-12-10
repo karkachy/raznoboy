@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { apiOrigin, clientOrigin } from '../playwright.config.js';
+import { apiOrigin, clientOrigin } from '../../../playwright.config.js';
 
 const tempRoot = path.resolve(tmpdir());
 let directory, server, db;
@@ -14,8 +14,8 @@ test.beforeAll(async () => {
   process.env.AFISHA_DATA_DIR = directory;
   process.env.CLIENT_ORIGIN = clientOrigin;
   process.env.PORT = new URL(apiOrigin).port;
-  ({ db } = await import('../../Server/db/connection.js'));
-  ({ server } = await import('../../Server/index.js'));
+  ({ db } = await import('../../../../Server/db/connection.js'));
+  ({ server } = await import('../../../../Server/index.js'));
   if (!server.listening) await once(server, 'listening');
   db.prepare('UPDATE EventDetails SET date=? WHERE Id=?').run('2099-11-25', 'machine');
 });
@@ -97,7 +97,7 @@ test('администратор даёт доступ артисту, возв�
     });
     expect(response.status()).toBe(201);
   }
-  const { accountByEmail, grantAdministrator } = await import('../../Server/db/accounts.js');
+  const { accountByEmail, grantAdministrator } = await import('../../../../Server/db/accounts.js');
   grantAdministrator(accountByEmail(adminEmail).id);
   async function login(screen, email, path) {
     await screen.goto(path);
@@ -225,7 +225,7 @@ test('TC-01 — гость регистрируется, покупает бил
   await expect(second.getByRole('button', { name: 'Ряд 3, место 6', exact: true })).toBeEnabled();
   await second.close();
   expect(refunds).toHaveLength(1);
-  const { logFile } = await import('../../Server/middleware/logger.js');
+  const { logFile } = await import('../../../../Server/middleware/logger.js');
   await expect.poll(async () => readFile(logFile, 'utf8')).toMatch(/POST \/api\/tickets\/machine 200 .* user=\d+/);
   await expect.poll(async () => readFile(logFile, 'utf8')).toMatch(/DELETE \/api\/tickets\/\d+ 200 .* user=\d+/);
 });

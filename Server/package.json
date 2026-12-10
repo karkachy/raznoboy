@@ -12,12 +12,13 @@
     "admin:grant": "node db/grant-admin.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
-    "test:integration": "node --test \"tests/integration/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/**/*.test.js\"",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"tests/**\" --test-coverage-exclude=\"node_modules/**\" \"tests/**/*.test.js\""
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
     "express": "^5.1.0",
-    "express-rate-limit": "^8.2.0"
+    "express-rate-limit": "^8.2.0",
+    "jsonwebtoken": "^9.0.3"
   }
 }

@@ -2,19 +2,23 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError, errorText } from '../api';
 import { statusLabels } from '../components/StaffWorkspace';
+import { SupportPanel } from '../components/SupportPanel';
 import { paths } from '../routes/paths';
 import type { ManagedAccount, ReviewDecision, Submission } from '../types';
 import { dateLabel } from '../utils/concerts';
 
 export function AdminPage() {
-  const [accounts, setAccounts] = useState(false);
+  const [section, setSection] = useState<'reviews' | 'accounts' | 'support'>('reviews');
   return (
     <>
       <div className="af-staff-switch" aria-label="Разделы кабинета" role="group">
-        <button type="button" aria-pressed={!accounts} onClick={() => setAccounts(false)}>Заявки</button>
-        <button type="button" aria-pressed={accounts} onClick={() => setAccounts(true)}>Аккаунты</button>
+        <button type="button" aria-pressed={section === 'reviews'} onClick={() => setSection('reviews')}>Заявки</button>
+        <button type="button" aria-pressed={section === 'accounts'} onClick={() => setSection('accounts')}>Аккаунты</button>
+        <button type="button" aria-pressed={section === 'support'} onClick={() => setSection('support')}>Поддержка</button>
       </div>
-      {accounts ? <AccountSearch /> : <ReviewQueue />}
+      {section === 'reviews' && <ReviewQueue />}
+      {section === 'accounts' && <AccountSearch />}
+      {section === 'support' && <SupportPanel queue />}
     </>
   );
 }
@@ -156,7 +160,7 @@ function SubmissionReview({ entry, busy, onDecision }: {
   );
 }
 
-const roleLabels = { viewer: 'Зритель', artist: 'Артист', admin: 'Администратор' };
+const roleLabels = { viewer: 'Зритель', artist: 'Артист', admin: 'Администратор', support: 'Сотрудник поддержки' };
 
 function AccountSearch() {
   const [query, setQuery] = useState('');
@@ -180,14 +184,18 @@ function AccountSearch() {
     }
   }
 
-  async function changeRole(target: ManagedAccount) {
-    const role = target.role === 'viewer' ? 'artist' : 'viewer';
+  async function changeRole(target: ManagedAccount, kind: 'artist' | 'support') {
+    const grant = target.role === 'viewer';
     setBusy(true);
     setError('');
     setNotice('');
     try {
-      setAccount(await api.setArtistRole(target.id, role));
-      setNotice(role === 'artist' ? 'Роль артиста выдана.' : 'Роль артиста снята.');
+      const updated = kind === 'artist'
+        ? await api.setArtistRole(target.id, grant ? 'artist' : 'viewer')
+        : await api.setSupportRole(target.id, grant ? 'support' : 'viewer');
+      setAccount(updated);
+      const label = kind === 'artist' ? 'Роль артиста' : 'Роль сотрудника поддержки';
+      setNotice(label + (grant ? ' выдана.' : ' снята.'));
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -214,9 +222,14 @@ function AccountSearch() {
             <p className="af-muted">{account.email} · № {account.id}</p>
             <p className="af-staff-status">{roleLabels[account.role]}</p>
           </div>
-          {account.role !== 'admin' && (
-            <button type="button" className="af-staff-button" disabled={busy} onClick={() => void changeRole(account)}>
+          {['viewer', 'artist'].includes(account.role) && (
+            <button type="button" className="af-staff-button" disabled={busy} onClick={() => void changeRole(account, 'artist')}>
               {account.role === 'viewer' ? 'Выдать роль артиста' : 'Снять роль артиста'}
+            </button>
+          )}
+          {['viewer', 'support'].includes(account.role) && (
+            <button type="button" className="af-staff-button" disabled={busy} onClick={() => void changeRole(account, 'support')}>
+              {account.role === 'viewer' ? 'Выдать роль сотрудника поддержки' : 'Снять роль сотрудника поддержки'}
             </button>
           )}
         </div>

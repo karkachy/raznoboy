@@ -3,7 +3,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useRef, type ReactNode } from 'react';
 import { paths } from '../routes/paths';
 
-export function PageDialog({ title, children, backdrop }: { title: string; children: ReactNode; backdrop?: ReactNode }) {
+export function PageDialog({ title, children, backdrop, monochromeBackground = false }: {
+  title: string;
+  children: ReactNode;
+  backdrop?: ReactNode;
+  monochromeBackground?: boolean;
+}) {
   const navigate = useNavigate();
   const { state } = useLocation();
   const closeTo = state?.from === paths.favorites ? paths.favorites : paths.home;
@@ -16,7 +21,7 @@ export function PageDialog({ title, children, backdrop }: { title: string; child
       }}
     >
       <Dialog.Portal container={document.getElementById('dialog-root')!}>
-        <Dialog.Overlay className="af-overlay" />
+        <Dialog.Overlay className={monochromeBackground ? 'af-overlay af-overlay-monochrome' : 'af-overlay'} />
         <Dialog.Content
           className="af-modal"
           aria-describedby={undefined}

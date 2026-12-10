@@ -1,6 +1,6 @@
 import type {
   Concert, Credentials, ManagedAccount, Review, ReviewDecision, Seat, SeatMap,
-  Session, Submission, SubmissionContent,
+  Session, Submission, SubmissionContent, SupportThread, SupportThreadSummary,
 } from './types';
 
 export class ApiError extends Error {
@@ -88,7 +88,22 @@ export const api = {
   findAccount: (query: string) => request<ManagedAccount>('/admin/accounts?q=' + encodeURIComponent(query)),
   setArtistRole: (id: number, role: 'artist' | 'viewer') =>
     request<ManagedAccount>('/admin/accounts/' + id + '/role', 'PATCH', { role }),
+  setSupportRole: (id: number, role: 'support' | 'viewer') =>
+    request<ManagedAccount>('/admin/accounts/' + id + '/role', 'PATCH', { role }),
+  supportThreads: (queue: boolean, closed: boolean) =>
+    request<SupportThreadSummary[]>(supportPath(queue) + '?closed=' + closed),
+  supportThread: (queue: boolean, id: number) =>
+    request<SupportThread>(supportPath(queue) + '/' + id),
+  createSupportThread: (subject: string, body: string) =>
+    request<{ id: number }>('/support/mine', 'POST', { subject, body }),
+  replyToSupportThread: (queue: boolean, id: number, body: string) =>
+    request<SupportThread>(supportPath(queue) + '/' + id + '/replies', 'POST', { body }),
+  closeSupportThread: (id: number) =>
+    request<SupportThread>('/support/queue/' + id + '/close', 'POST', {}),
 };
+function supportPath(queue: boolean) {
+  return queue ? '/support/queue' : '/support/mine';
+}
 export function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'Ошибка запроса.';
 }

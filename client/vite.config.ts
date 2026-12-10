@@ -8,10 +8,10 @@ export default defineConfig(({ mode }) => ({
   server: { port: 5173, strictPort: true },
   preview: { port: 5173, strictPort: true },
   test: {
-    include: ['src/tests/**/*.test.{js,jsx}'],
+    include: ['tests/{unit,component}/**/*.test.{js,jsx}'],
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/tests/**', '**/*.d.ts'],
+      exclude: ['**/*.d.ts'],
       reporter: ['text', 'html', 'json'],
     },
   },

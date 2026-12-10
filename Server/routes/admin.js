@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireRole } from '../middleware/session.js';
-import { findManagedAccount, setArtistAccess } from '../db/accounts.js';
+import { findManagedAccount, setAccountRole } from '../db/accounts.js';
 import { decideSubmission, listSubmissions } from '../db/submissions.js';
 import { decisionInput } from '../utils/submission-input.js';
 
@@ -31,11 +31,13 @@ adminRoutes.get('/accounts', (req, res) => {
 adminRoutes.patch('/accounts/:id/role', (req, res) => {
   const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : NaN;
   const role = req.body?.role;
-  if (!Number.isSafeInteger(id) || id < 1 || !['artist', 'viewer'].includes(role))
-    return res.status(400).json({ error: 'Можно выдать или снять роль артиста.' });
-  const account = setArtistAccess(id, role === 'artist');
+  if (!Number.isSafeInteger(id) || id < 1 || !['artist', 'support', 'viewer'].includes(role))
+    return res.status(400).json({ error: 'Выберите роль артиста, сотрудника поддержки или зрителя.' });
+  const account = setAccountRole(id, role);
   if (!account) return res.status(404).json({ error: 'Аккаунт не найден.' });
   if (account.role === 'admin')
     return res.status(403).json({ error: 'Права администратора меняются только на сервере.' });
+  if (account.role !== role)
+    return res.status(409).json({ error: 'Сначала снимите текущую роль.' });
   res.json(account);
 });
