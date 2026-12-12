@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Разнобой · Репетиция защиты</title>
+<style>
+:root { --lime:#d6fb63; --ink:#f4f1e7; --sub:#aeafa5; --line:#383936; --mono:"Cascadia Mono",Consolas,"Courier New",monospace }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:#090a09; color:var(--ink); font:17px/1.55 "Segoe UI",Arial,sans-serif }
+main { width:min(820px,90%); margin:0 auto; padding:5vh 0 2rem }
+header,footer,.row,.buttons,.brand { display:flex; align-items:center; justify-content:space-between; gap:1rem }
+header { padding-bottom:1.4rem; border-bottom:1px solid var(--line) }
+.brand { gap:12px; font:700 25px/1 var(--mono); letter-spacing:-1px }
+svg { width:38px; height:38px; fill:var(--lime); filter:drop-shadow(0 0 10px #cafa4930) }
+.label,.tag,footer,.index,summary,#source,.minor { font:14px/1.45 var(--mono) }
+.label { color:var(--sub); text-align:right }
+.row { margin:clamp(28px,6vh,72px) 0 16px; flex-wrap:wrap }
+.tag { color:var(--lime); letter-spacing:.05em; text-transform:uppercase; font-weight:bold }
+.index { color:var(--ink); font-weight:bold }
+#meter { display:flex; gap:5px }
+#meter i { height:5px; flex:1; background:var(--line) }
+#meter .known { background:var(--lime) }
+#meter .hard { background:#ffa671 }
+#meter .current { background:var(--ink) }
+h1 { font:700 clamp(28px,4vw,44px)/1.16 "Courier New",monospace; letter-spacing:-.045em; margin:clamp(30px,5vh,54px) 0 .65em; overflow-wrap:anywhere; text-wrap:balance }
+h1:focus { outline:none }
+p { margin:.55em 0 }
+#instruction { color:var(--sub) }
+details { margin:1.25rem 0 }
+summary { color:var(--lime); cursor:pointer; padding:10px 0; width:fit-content }
+summary:hover { text-decoration:underline; text-underline-offset:4px }
+#source { display:block; overflow-wrap:anywhere; color:var(--sub); margin-top:5px }
+pre { background:#151614; margin:.6rem 0; padding:15px 18px; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.65 var(--mono); color:#e3f7c9; border-left:2px solid var(--lime) }
+#answer { border-top:1px dashed #474844; padding-top:1.25rem; margin:1.3rem 0 }
+#reply { font-size:19px }
+#follow { font-weight:600; margin-top:1.2rem }
+#extra { color:#d8d9ce }
+button { border:1px solid #77786e; background:transparent; color:var(--ink); padding:.8rem 1.4rem; font:600 16px/1.35 "Segoe UI",Arial,sans-serif; cursor:pointer; min-height:46px }
+button:hover { border-color:var(--lime); color:var(--lime) }
+.primary { color:#101207; background:var(--lime); border-color:var(--lime) }
+.primary:hover { background:#e5ff9c; color:#111 }
+button:active { transform:translateY(1px) }
+:focus-visible { outline:2px dashed var(--ink); outline-offset:5px }
+.buttons { justify-content:flex-start; flex-wrap:wrap }
+footer { margin-top:clamp(32px,8vh,92px); border-top:1px solid var(--line); padding-top:1em; color:var(--sub); flex-wrap:wrap }
+.minor { padding:0; min-height:36px; border:none; color:var(--sub); text-decoration:underline; text-underline-offset:4px }
+#finish { margin-top:1em }
+#missed { padding-left:1.3rem; color:var(--sub) }
+#missed li { margin-bottom:.6em }
+#finish .buttons { margin-top:2rem }
+@media(max-width:560px) {
+  body { font-size:16px }
+  main { padding-top:1.25rem }
+  .brand { font-size:20px; gap:6px }
+  svg { width:29px; height:29px }
+  .label,footer,.tag,.index { font-size:12px }
+  .label { max-width:9em }
+  .row { margin-top:30px }
+  #meter { gap:3px }
+  h1 { font-size:clamp(24px,6.8vw,31px); line-height:1.2 }
+  #reply { font-size:17px }
+  .buttons { gap:.6rem }
+  .buttons button { flex:1; padding:.8rem .45rem }
+  #reveal { width:100% }
+  pre { font-size:13px; padding:12px }
+  footer { margin-top:36px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 5Q20 0 25 4L38 16Q40 18 44 16L54 12Q62 11 58 19L51 30Q49 33 53 34L62 40Q67 46 58 46L42 45Q38 45 36 48L26 61Q20 67 20 58L19 44Q19 41 15 40L4 38Q-4 34 5 31L16 27Q19 26 19 23Z"/></svg>Разнобой</div>
+  <div class="label">Репетиция защиты</div>
+</header>
+<div class="row"><span id="topic" class="tag"></span><span id="count" class="index"></span></div>
+<div id="meter" aria-hidden="true"></div>
+<h1 id="title" tabindex="-1"></h1>
+<section id="card">
+  <p id="instruction">Ответь вслух. Если застрял, загляни в код.</p>
+  <details id="hint">
+    <summary>Подсказка из проекта</summary>
+    <span id="source"></span>
+    <pre id="code"></pre>
+  </details>
+  <button type="button" class="primary" id="reveal">Показать ответ</button>
+  <section id="answer" hidden>
+    <div class="tag" id="sample" tabindex="-1">Пример ответа</div>
+    <p id="reply"></p>
+    <p id="follow"></p>
+    <details id="followHint"><summary>Проверить уточнение</summary><p id="extra"></p></details>
+    <div class="buttons"><button id="hard">Повторить</button><button id="know" class="primary">Знаю →</button></div>
+  </section>
+</section>
+<section id="finish" hidden>
+  <p id="result"></p><ol id="missed"></ol>
+  <div class="buttons"><button class="primary" id="repeat">Повторить трудные</button><button id="all">Пройти заново</button></div>
+</section>
+<footer><span id="stats"></span><button class="minor" id="reset">Сначала</button></footer>
+<noscript>Для тренажёра нужен JavaScript. Без него можно открыть памятку в файле AI-brief.md.</noscript>
+</main>
+<script>
+const cards = [
+  {
+    "topic": "Покупка",
+    "q": "Я нажал «Подтвердить покупку». Как билет попал в профиль без перезагрузки?",
+    "a": "В confirm я передаю в api.buy идентификатор концерта, ключ операции и место. Сервер записывает билет и возвращает обновлённые данные сессии. update сохраняет их в Context. Затем navigate открывает профиль, где TicketRow получает билет из session.tickets. Поле issued нужно для сообщения об успешной покупке.",
+    "follow": "Если удалить state.issued, пропадёт ли сам билет?",
+    "path": "client/src/pages/CheckoutPage.tsx",
+    "line": 60,
+    "code": "const result = await api.buy(event.id, requestId, seat);\nupdate(result);\nconst ticket = result.tickets.find((t) => t.requestId === requestId && t.eventId === event.id);\nnavigate(paths.profile, { replace: true, state: { issued: ticket?.number } });",
+    "extra": "Билет останется в session.tickets. Исчезнет сообщение с номером только что оформленного билета."
+  },
+  {
+    "topic": "Покупка",
+    "q": "Что случится, если сервер успел оформить билет, но ответ потерялся и я нажал кнопку ещё раз?",
+    "a": "React сохраняет requestId на время жизни формы. Новый рендер оставляет тот же ключ. В SQLite сочетание аккаунта, концерта и ключа уникально. Повтор с тем же ключом вернёт уже выданный билет. После F5 форма получит новый ключ, поэтому сначала стоит проверить профиль.",
+    "follow": "Зачем одновременно нужны busy и ограничение UNIQUE?",
+    "path": "client/src/pages/CheckoutPage.tsx",
+    "line": 27,
+    "code": "const [requestId] = useState(newRequestId);\nconst [busy, setBusy] = useState(false);",
+    "extra": "busy блокирует отправку из открытой формы, пока ждём ответ. UNIQUE защищает запись в базе и при повторе запроса после сетевого сбоя."
+  },
+  {
+    "topic": "Покупка",
+    "q": "Два зрителя выбрали ряд 2, место 5. Почему схема зала не гарантирует покупку?",
+    "a": "Выбор в браузере только подсвечивает кресло. В issueTicket сервер в одной транзакции вставляет билет и место. Уникальна тройка «концерт, ряд, место». Если место занято, ROLLBACK отменяет и вставку билета. API отвечает 409, а форма вызывает reloadHall и сбрасывает выбор.",
+    "follow": "Что было бы в профиле без отката вставки билета?",
+    "path": "Server/db/viewer.js",
+    "line": 59,
+    "code": "  `INSERT INTO TicketSeats (TicketNumber,ConcertId,RowNumber,SeatNumber) VALUES (?,?,?,?)\n   ON CONFLICT(ConcertId,RowNumber,SeatNumber) DO NOTHING`,\n).run(ticket.Number, event.id, seat.row, seat.number);\nif (!reservation.changes) {\n  db.exec('ROLLBACK');\n  return false;\n}",
+    "extra": "Если зафиксировать билет без успешной записи места, в профиле может появиться билет без кресла. Транзакция связывает обе записи."
+  },
+  {
+    "topic": "React",
+    "q": "В каком компоненте хранится выбранное место и как щелчок меняет состояние родителя?",
+    "a": "OrderForm хранит seat через useState. Он передаёт SeatPicker схему, выбранное место и функцию onSelect через props. По клику дочерний компонент вызывает её с рядом и номером. Родитель вызывает setSeat, React обновляет подсветку и доступность кнопки подтверждения.",
+    "follow": "Когда именно уходит запрос на покупку?",
+    "path": "client/src/components/SeatPicker.tsx",
+    "line": 37,
+    "code": "disabled={occupied}\ndata-seat-state={occupied ? 'occupied' : pressed ? 'selected' : 'free'}\naria-pressed={pressed}\naria-label={'Ряд ' + row + ', место ' + number + (occupied ? ', занято' : '')}\nonClick={() => onSelect({ row, number })}",
+    "extra": "Только при подтверждении. Кнопка вызывает confirm, который проверяет busy и seat и затем вызывает api.buy."
+  },
+  {
+    "topic": "React",
+    "q": "Зал загружается медленно. Как повторить запрос и не показать устаревший ответ?",
+    "a": "reloadHall очищает старую схему и увеличивает attempt. Это зависимость useEffect, поэтому React вызывает очистку предыдущего эффекта и запускает новый. У старого вызова current становится false. Его ответ может прийти, но состояние формы уже не изменит.",
+    "follow": "Прекращает ли переменная current сам сетевой запрос?",
+    "path": "client/src/pages/CheckoutPage.tsx",
+    "line": 35,
+    "code": "useEffect(() => {\n  let current = true;\n  api.seats(event.id).then(\n    (map) => { if (current) setHall(map); },\n    (err) => {\n      if (!current) return;\n      setHallError(errorText(err));\n      if (err instanceof ApiError && err.status === 401) void refresh();\n    },\n  );\n  return () => { current = false; };\n}, [event.id, attempt, refresh]);",
+    "extra": "Нет. Это флаг актуальности. Для отмены самого fetch можно было бы передать сигнал AbortController."
+  },
+  {
+    "topic": "React",
+    "q": "Куда попадает гость, если открыть прямую ссылку на оформление, и как он вернётся после входа?",
+    "a": "React Router сопоставляет адрес с checkoutPattern. Protected ждёт данные сессии и для гостя через signInFor добавляет исходный адрес в параметр next. После входа returnPath проверяет разрешённые пути. Если адрес подходит, открывается оформление, иначе профиль.",
+    "follow": "Чем адрес /events/igloofest/checkout отличается от POST /api/tickets/igloofest?",
+    "path": "client/src/routes/AppRoutes.tsx",
+    "line": 33,
+    "code": "return session.user ? children : \u003cNavigate replace to={signInFor(location.pathname + location.hash)} />;",
+    "extra": "Первый путь выбирает компонент React. Второй вызывает обработчик Express, который может изменить данные в SQLite."
+  },
+  {
+    "topic": "React",
+    "q": "Почему запрос «Machine   Мехико» может найти один концерт, хотя в названии нет города?",
+    "a": "Браузер нормализует строку, делит её на слова и отбрасывает пустые строки через filter(Boolean). Каждый концерт проходит фильтры города и жанра. Затем every проверяет присутствие каждого слова в общей строке из названия, жанрового описания, площадки, артиста и города. Дату отдельно проверяет AfishaPage.",
+    "follow": "Как изменится выдача, если заменить every на some?",
+    "path": "client/src/utils/concerts.ts",
+    "line": 41,
+    "code": "const words = normalize(query).split(/\\s+/).filter(Boolean);\nreturn events.filter((event) => {\n  if (city && event.city !== city) return false;\n  if (genre !== 'all' && event.genre !== genre) return false;\n  if (!words.length) return true;\n  const searchable = normalize([event.title, event.kind, event.place, event.artist, event.city].join(' '));\n  return words.every((word) => searchable.includes(word));",
+    "extra": "Достаточно будет одного совпавшего слова. Например, в результаты попадут и другие концерты в Мехико."
+  },
+  {
+    "topic": "React",
+    "q": "Зачем при открытии «Избранного» строить Set и передавать в фильтр значение all?",
+    "a": "В Set попадают идентификаторы сохранённых событий из сессии. Для каждого концерта проверяется savedIds.has(event.id). В избранном фильтр жанра пропускает все жанры, чтобы прошлый выбор раздела не скрыл закладки. Поиск, город и дата продолжают применяться.",
+    "follow": "Как показать в профиле тот же набор после перезагрузки?",
+    "path": "client/src/pages/AfishaPage.tsx",
+    "line": 69,
+    "code": "const savedIds = new Set(session?.savedConcerts?.map((concert) => concert.id));\nconst catalog = favorites ? (events ?? []).filter((event) => savedIds.has(event.id)) : events ?? [];\nconst matching = filterConcerts(catalog, query, favorites ? 'all' : genre, city);\nconst selected = matching.filter((e) => !date || e.date === date);\nconst { upcoming, archive } = splitByDate(selected, day);",
+    "extra": "После F5 SessionProvider загружает текущую сессию. Из её savedConcerts снова строятся список профиля и набор идентификаторов для каталога."
+  },
+  {
+    "topic": "React",
+    "q": "Быстро листаю «На слуху». Почему поздно загрузившаяся картинка не должна вернуть предыдущий слайд?",
+    "a": "Компонент разделяет запрошенный слайд requested и показанный position. Он ждёт завершения попытки декодирования картинки, проверяет активность эффекта и совпадение номера запроса. Только после этого обновляет позицию. В видимой области выводится одна текущая обложка.",
+    "follow": "Какую проблему решает очистка эффекта при новом клике?",
+    "path": "client/src/components/Featured.tsx",
+    "line": 29,
+    "code": "void image.decode().catch(() => {}).then(() => {\n  if (!active) return;\n  setSelection((slide) => slide.requested === requested\n    ? { position: requested, requested, hasChanged: true }\n    : slide);\n});\nreturn () => { active = false; };",
+    "extra": "При смене зависимостей React вызывает очистку прежнего эффекта. Поздний результат старой загрузки больше не переключит экран."
+  },
+  {
+    "topic": "React",
+    "q": "Старый запрос сессии завершился уже после покупки. Почему новый билет не исчезнет?",
+    "a": "В refresh сохраняется номер запроса. update с готовым результатом покупки увеличивает тот же счётчик version.current. Номера больше не совпадают, и React пропускает старый ответ. useRef хранит счётчик между рендерами, а обновление отображаемых данных вызывает setSession.",
+    "follow": "В чём разница между refresh() и update(result)?",
+    "path": "client/src/auth/SessionContext.tsx",
+    "line": 22,
+    "code": "const revision = ++version.current;\nsetError('');\ntry {\n  const next = await api.session();\n  if (revision === version.current) setSession(next);",
+    "extra": "refresh запрашивает состояние у сервера. В update передаём уже полученное состояние, например ответ на покупку."
+  },
+  {
+    "topic": "Сервер",
+    "q": "После F5 React заново создаёт состояние. Почему пользователь всё ещё видит свои билеты?",
+    "a": "При запуске SessionProvider вызывает refresh. Браузер отправляет cookie с запросом GET /api/session. Сервер проверяет сессию и возвращает данные пользователя, включая билеты из SQLite. React снова заполняет Context. В cookie находится токен сессии, сами билеты хранятся в базе.",
+    "follow": "Почему у запроса на покупку после F5 новый requestId, хотя вход сохранился?",
+    "path": "client/src/auth/SessionContext.tsx",
+    "line": 31,
+    "code": "useEffect(() => {\n  void refresh();\n}, [refresh]);",
+    "extra": "Cookie переживает обновление страницы. Ключ покупки хранится только в состоянии конкретной формы, которая при загрузке создаётся заново."
+  },
+  {
+    "topic": "Сервер",
+    "q": "Сервер ответил 409. Как обработчик confirm оказывается в catch, если fetch получил ответ?",
+    "a": "await приостанавливает выполнение текущей async-функции до результата Promise. При HTTP 409 fetch обычно успешно возвращает Response. Общая функция request проверяет response.ok и выбрасывает ApiError со статусом. В confirm блок catch обновляет зал при 409, а finally снимает busy.",
+    "follow": "Почему при 401 интерфейс предлагает снова войти?",
+    "path": "client/src/api.ts",
+    "line": 44,
+    "code": "if (!response.ok) {\n  const message = serverMessage(data);\n  throw new ApiError(response.status, message || 'Не удалось выполнить запрос (код ' + response.status + ').');\n}",
+    "extra": "401 означает, что сервер не подтвердил вход. В confirm клиент обновляет сессию и перенаправляет на вход с путём возврата к оформлению."
+  },
+  {
+    "topic": "Сервер",
+    "q": "Я знаю номер билета. Что определяет, какой PDF вернёт сервер?",
+    "a": "Маршрут GET /api/tickets/:number/pdf требует входа. Функция findTicket ищет одновременно по номеру и аккаунту из текущей сессии. Если подходящей записи нет, сервер вернёт 404. Для найденного билета renderTicketPdf формирует документ с данными концерта и места.",
+    "follow": "Чем номер билета отличается от requestId?",
+    "path": "Server/db/viewer.js",
+    "line": 81,
+    "code": "  FROM Tickets t LEFT JOIN TicketSeats s ON s.TicketNumber=t.Number\n  WHERE t.Number=? AND t.AccountId=?`)\n.get(number, accountId);",
+    "extra": "Номер идентифицирует выданный билет, а requestId обозначает попытку оформления и помогает распознать повтор одного запроса."
+  },
+  {
+    "topic": "Сервер",
+    "q": "Два администратора открыли одну заявку. Что произойдёт, если первый одобрит её, а второй попытается вернуть?",
+    "a": "В decideSubmission условие UPDATE проверяет и версию, и статус pending. Первое решение меняет статус заявки. Второй запрос уже не находит подходящую версию в очереди, сервер отвечает 409. Администратору нужно обновить список и посмотреть актуальное решение.",
+    "follow": "Когда отредактированная артистом афиша станет видна зрителю?",
+    "path": "Server/db/submissions.js",
+    "line": 74,
+    "code": "const row = db.prepare(`UPDATE EventSubmissions SET Status=?, UpdatedAt=?\n  WHERE Id=? AND Revision=? AND Status='pending' RETURNING Content AS content`)\n  .get(decision, Date.now(), id, revision);\nif (!row) {\n  const current = db.prepare('SELECT Revision AS revision, Status AS status FROM EventSubmissions WHERE Id=?').get(id);\n  db.exec('COMMIT');\n  return current ? { conflict: current } : null;",
+    "extra": "При решении published вызывается publish. Пока новая версия на проверке, пользователи видят прежнюю опубликованную версию."
+  },
+  {
+    "topic": "Интерфейс",
+    "q": "Было десять голосов с суммой 48. Зритель поставил 2, затем изменил на 5. Что увидим на звёздах?",
+    "a": "Первая оценка даёт 50 / 11, то есть 4,5 после округления. Повторная оценка обновляет запись этого зрителя. Теперь 53 / 11 даёт 4,8 при тех же 11 голосах. Stars выставляет ширину заливки пятой звезды в 80 процентов. Средний балл рассчитывает SQLite.",
+    "follow": "Почему повторное нажатие на первую звезду само по себе не удаляет голос с сервера?",
+    "path": "Server/db/viewer.js",
+    "line": 8,
+    "code": "  SELECT ConcertId, Score, NULL AS AccountId FROM SeedVotes\n  UNION ALL SELECT ConcertId, Score, AccountId FROM Votes\n) SELECT ConcertId AS eventId, ROUND(AVG(Score),1) AS average, COUNT(*) AS count,\n    MAX(CASE WHEN AccountId=? THEN Score END) AS mine FROM AllVotes GROUP BY ConcertId`,",
+    "extra": "StarPicker вызывает select(null), и выбор в форме сбрасывается. Уже отправленную оценку удаляет отдельный запрос api.unrate из RatingPanel."
+  },
+  {
+    "topic": "Интерфейс",
+    "q": "Покажи исправленную ошибку. Что увидит зритель, если обращение создалось, но переписка не загрузилась?",
+    "a": "Раньше оставалась форма ответа на предыдущее обращение. Теперь setThread(null) убирает её. Ошибку загрузки ловим отдельно и показываем номер созданного обращения. Пользователь может заново открыть его из списка. В support.test.jsx проверяем, что старая форма исчезла, а запрос на создание ушёл только один раз.",
+    "follow": "Какие две операции нужно подменить в тесте, чтобы воспроизвести сбой?",
+    "path": "client/src/components/SupportPanel.tsx",
+    "line": 52,
+    "code": "setThread(null);\nrefresh();\ntry {\n  setThread(await api.supportThread(false, id));\n} catch {\n  setError('Обращение № ' + id + ' создано. Не удалось загрузить переписку. Откройте обращение в списке.');\n}",
+    "extra": "Создание возвращает номер нового обращения, а запрос переписки по этому номеру отклоняется с ошибкой 503. Список обращений в тесте тоже подменён."
+  },
+  {
+    "topic": "Платформы",
+    "q": "Один билет виден на ПК и телефоне. Как связаны три клиента и что Android делает сам?",
+    "a": "В браузере работает React. Electron открывает этот же интерфейс в BrowserWindow, Android на Java использует WebView. У приложений свои сессии. Если войти под тем же аккаунтом на том же сервере, профиль получит тот же билет. В Android загрузку PDF выполняет системный DownloadManager.",
+    "follow": "Что ещё нужно проверить на Android после теста в узком окне браузера?",
+    "path": "mobile/app/src/main/java/org/raznoboy/mobile/AfishaActivity.java",
+    "line": 66,
+    "code": "private void downloadTicket(Uri address) {\n    String path = address.getPath();\n    if (!sameOrigin(address) || path == null || !path.matches(\"/api/tickets/[1-9][0-9]{0,9}/pdf\")) return;\n    long number = Long.parseLong(address.getPathSegments().get(2));\n    String filename = String.format(java.util.Locale.ROOT, \"RZ-%06d.pdf\", number);\n    DownloadManager.Request request = new DownloadManager.Request(address)",
+    "extra": "Нужно проверить работу WebView в приложении, системную кнопку «Назад» и получение файла через DownloadManager. Для общего билета есть отдельный сценарий test:platforms."
+  },
+  {
+    "topic": "Тесты",
+    "q": "Как проверить обработку аватара 640 × 360 двумя разными видами тестов?",
+    "a": "В модульном тесте подменяем Canvas и проверяем параметры drawImage. Квадрат 360 × 360 начинается в точке (140, 0), итоговый размер 160 × 160. В SEL-09 браузер загружает настоящее изображение и проверяет результат, замену и удаление в профиле.",
+    "follow": "Какой сбой останется незамеченным, если проверять только вызов drawImage?",
+    "path": "client/tests/unit/avatarImage.test.js",
+    "line": 27,
+    "code": "const file = new File(['photo'], 'avatar', { type });\nawait expect(avatarImage(file)).resolves.toBe(jpeg);\nexpect(createImageBitmap).toHaveBeenCalledExactlyOnceWith(file);\nexpect(drawImage).toHaveBeenCalledExactlyOnceWith(bitmap, x, y, side, side, 0, 0, 160, 160);\nexpect(encode.mock.contexts[0]).toMatchObject({ width: 160, height: 160 });\nexpect(encode).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 'image/jpeg', 0.88);\nexpect(bitmap.close).toHaveBeenCalledOnce();",
+    "extra": "Даже правильные координаты не гарантируют, что настоящий файл декодируется, загрузится на сервер и отобразится после обновления профиля."
+  },
+  {
+    "topic": "Тесты",
+    "q": "Преподаватель просит запустить все юнит-тесты. Почему число 159 здесь будет ошибкой?",
+    "a": "В папках client и Server отдельно выполняю npm.cmd run test:unit. Получаю 37 тестов Vitest и 34 node:test. Всего 71. В число 159 также входят 38 компонентных, 33 интеграционных и 17 браузерных. Для api.buy можно подменить fetch и проверить метод, путь и тело запроса.",
+    "follow": "Чем такая проверка api.buy отличается от покупки через Selenium?",
+    "path": "client/tests/unit/api.test.js",
+    "line": 9,
+    "code": "vi.stubGlobal('fetch', fetch);\nconst requestId = crypto.randomUUID();\nconst seat = { row: 1, number: 4 };\nexpect(await api.buy('witcher', requestId, seat)).toEqual(snapshot);\nexpect(fetch).toHaveBeenCalledTimes(1);\nexpect(fetch).toHaveBeenCalledWith('http://localhost:5198/api/tickets/witcher', expect.objectContaining({\n  method: 'POST', credentials: 'include', body: JSON.stringify({ requestId, seat }),\n  headers: expect.objectContaining({ 'X-Afisha-Request': '1', 'Content-Type': 'application/json' }),\n}));",
+    "extra": "В модульном тесте fetch подменён. В SEL-02 браузер проходит форму, реальный API сохраняет билет во временной базе, затем сценарий проверяет профиль и возврат."
+  },
+  {
+    "topic": "Тесты",
+    "q": "В отчёте Vitest 81,59 %, а в сводке клиента 93,76 %. Как защитить обе цифры?",
+    "a": "У Vitest 798 из 978 измеряемых строк. Скрипт сопоставляет их с покрытием Selenium по файлу и номеру строки. Selenium добавляет 119 уникальных строк. Получается 917 из 978. Сервер измерен отдельно. Эти данные ничего не говорят о покрытии Java-кода Android или всех возможных сценариев.",
+    "follow": "Сколько строк не выполнилось ни в одном из двух прогонов клиента?",
+    "path": "client/tests/e2e/coverage.mjs",
+    "line": 16,
+    "code": "const rows = unit.files().sort().map((file) => {\n  const lines = unit.fileCoverageFor(file).getLineCoverage();\n  const browserFile = browserFiles.get(canonical(file));\n  const browserLines = browserFile ? selenium.fileCoverageFor(browserFile).getLineCoverage() : {};\n  const uncovered = Object.keys(lines).filter((line) => !lines[line] && !browserLines[line]);\n  const total = Object.keys(lines).length;",
+    "extra": "978 минус 917 равно 61. Список пропущенных строк по файлам лежит в client/coverage/qa-summary.json после запуска test:qa."
+  }
+];
+
+const get = id => document.getElementById(id);
+const key = 'raznoboy.practice.aece301.v1';
+const full = cards.map((_, index) => index);
+let queue = full;
+let marks = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (Array.isArray(saved?.queue) && saved.queue.length &&
+      saved.queue.every(id => full.includes(id)) && new Set(saved.queue).size === saved.queue.length &&
+      Array.isArray(saved.marks) && saved.marks.length <= saved.queue.length &&
+      saved.marks.every(mark => typeof mark === 'boolean')) {
+    queue = saved.queue;
+    marks = saved.marks;
+  }
+} catch { /* В приватном окне достаточно памяти вкладки. */ }
+
+const difficult = () => queue.filter((id, index) => marks[index] === false);
+function show(moveFocus = true) {
+  const i = marks.length;
+  const done = i === queue.length;
+  const missed = difficult();
+  const card = cards[queue[i]];
+  get('card').hidden = done;
+  get('finish').hidden = !done;
+  get('reset').hidden = done || (!i && queue.length === cards.length);
+  get('topic').textContent = done ? 'Итог' : (queue.length < cards.length ? 'Повтор · ' : '') + card.topic;
+  get('count').textContent = Math.min(i + 1, queue.length) + ' / ' + queue.length;
+  get('stats').textContent = 'Знаю ' + (i - missed.length) + '  ·  Повторить ' + missed.length;
+  get('meter').replaceChildren(...queue.map((_, n) => {
+    const tick = document.createElement('i');
+    tick.className = n === i ? 'current' : n > i ? '' : marks[n] ? 'known' : 'hard';
+    return tick;
+  }));
+  if (done) {
+    get('title').textContent = missed.length ? 'Что повторить перед защитой' : 'Все вопросы пройдены';
+    get('result').textContent = missed.length ? 'Ты отметил для повторения ' + missed.length + ' из ' + i + '.' :
+      'Попробуй показать покупку в проекте без подсказок. Начни с выбора места и закончи билетом в профиле.';
+    get('missed').replaceChildren(...missed.map(id => {
+      const li = document.createElement('li');
+      li.textContent = cards[id].q;
+      return li;
+    }));
+    get('repeat').hidden = !missed.length;
+  } else {
+    get('title').textContent = card.q;
+    get('hint').open = get('followHint').open = false;
+    get('answer').hidden = true;
+    get('reveal').hidden = get('instruction').hidden = false;
+    get('source').textContent = card.path + ' · строка\u00a0' + card.line;
+    get('code').textContent = card.code;
+    get('reply').textContent = card.a;
+    get('follow').textContent = card.follow;
+    get('extra').textContent = card.extra;
+  }
+  if (moveFocus) {
+    get('title').focus({preventScroll:true});
+    window.scrollTo(0, 0);
+    try { localStorage.setItem(key, JSON.stringify({queue, marks})); } catch {}
+  }
+}
+get('reveal').onclick = () => {
+  get('reveal').hidden = get('instruction').hidden = true;
+  get('answer').hidden = false;
+  get('sample').focus({preventScroll:true});
+  if (get('know').getBoundingClientRect().bottom > window.innerHeight) {
+    get('answer').scrollIntoView({block:'start'});
+  }
+};
+function grade(known) {
+  if (get('answer').hidden || get('card').hidden) return;
+  marks.push(known);
+  show();
+}
+function start(ids) {
+  queue = ids;
+  marks = [];
+  show();
+}
+get('know').onclick = () => grade(true);
+get('hard').onclick = () => grade(false);
+get('repeat').onclick = () => start(difficult());
+get('all').onclick = () => start(full);
+get('reset').onclick = () => {
+  if (confirm('Сбросить отметки и начать все ' + full.length + ' вопросов заново?')) start(full);
+};
+show(false);
+</script>
+</body>
+</html>
