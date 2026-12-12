@@ -5,6 +5,7 @@ import { paths } from '../routes/paths';
 import type { Concert } from '../types';
 import { dateLabel, formatRating, ratingColor } from '../utils/concerts';
 import { CoverFrame } from './CoverFrame';
+import { ConcertTitle } from './ConcertTitle';
 import { Poster } from './Poster';
 
 export function Featured({ events, all, today }: { events: Concert[]; all: Concert[]; today: string }) {
@@ -88,7 +89,7 @@ export function Featured({ events, all, today }: { events: Concert[]; all: Conce
                   </p>
                   <div className="af-rated-heading">
                     <h2 className="af-event-title">
-                      <span>{event.title}</span>
+                      <ConcertTitle title={event.title} />
                     </h2>
                     {rating && (
                       <Link

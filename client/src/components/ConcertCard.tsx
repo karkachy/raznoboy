@@ -2,14 +2,17 @@ import { useState, type CSSProperties, type SyntheticEvent } from 'react';
 import { Link, useMatch } from 'react-router-dom';
 import { Poster } from './Poster';
 import { BookmarkButton } from './BookmarkButton';
+import { ConcertTitle } from './ConcertTitle';
 import { paths } from '../routes/paths';
 import type { Concert } from '../types';
-import { dateLabel } from '../utils/concerts';
+import { calendarLabel, dateLabel } from '../utils/concerts';
 
 export function ConcertCard({ event }: { event: Concert }) {
   const [cover, setCover] = useState<{ source: string; ratio: number } | null>(null);
   const dialogState = useMatch(paths.favorites) ? { from: paths.favorites } : undefined;
   const target = paths.event(event.id);
+  const fullDate = dateLabel(event);
+  const shortDate = event.dateLabel || calendarLabel(event.date, { day: 'numeric', month: 'short' }).replace(/\.$/, '');
   const edgeStyle = !event.coverPosition && cover?.source === event.cover
     ? ({
         '--cover-source': 'url(' + JSON.stringify(event.cover) + ')',
@@ -41,11 +44,25 @@ export function ConcertCard({ event }: { event: Concert }) {
       <div className="af-card-copy">
         <p className="af-kicker">{event.kind}</p>
         <div className="af-card-heading">
-          <h3><Link to={target} state={dialogState}>{event.title}</Link></h3>
+          <h3>
+            <Link to={target} state={dialogState}>
+              <ConcertTitle title={event.title} />
+            </Link>
+          </h3>
           <BookmarkButton event={event} />
         </div>
-        <p className="af-muted">{[dateLabel(event), event.time, event.city].filter(Boolean).join(' · ')}</p>
-        <p className="af-muted">{event.place}</p>
+        <p className="af-muted af-card-meta">
+          <time dateTime={event.date} title={fullDate}>
+            <span className="af-full-date">{fullDate}</span>
+            <span className="af-short-date">{shortDate}</span>
+          </time>
+          {event.time && ' · ' + event.time}
+          <span className="af-card-location">
+            <span className="af-location-separator"> · </span>
+            {event.city}
+            <span className="af-card-place">{event.place}</span>
+          </span>
+        </p>
       </div>
     </article>
   );

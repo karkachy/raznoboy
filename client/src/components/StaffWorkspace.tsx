@@ -20,9 +20,9 @@ export function StaffWorkspace({ role, children }: { role: 'admin' | 'artist'; c
       <main className="af-wrap af-staff-main">
         <nav className="af-staff-nav" aria-label="Навигация кабинета">
           <Link className="af-staff-brand" to={paths.home}>
-            <img src="/art/brand-logo.webp" alt="Разнобой" width={540} height={248} />
+            <img src="/art/gig-embroidered.png" alt="" width={640} height={379} />
+            Афиша
           </Link>
-          <Link to={paths.home}>Афиша</Link>
           <Link to={paths.profile}>Профиль</Link>
         </nav>
         <h1>{role === 'admin' ? 'Кабинет администратора' : 'Мои концерты'}</h1>

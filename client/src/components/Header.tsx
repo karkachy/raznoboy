@@ -55,6 +55,9 @@ export function Header({ query, city, cities, onQuery, onCity }: Props) {
         poster="/art/header-lava-poster.jpg"
       />
       <div className="af-wrap af-top">
+        <Link to={paths.home} className="af-header-logo" aria-label="На главную афиши">
+          <img src="/art/gig-embroidered.png" alt="" width={640} height={379} />
+        </Link>
         <label className="af-search">
           <span className="af-sr">Поиск событий</span>
           <input

@@ -31,6 +31,7 @@ export interface Rating {
 export interface Review {
   id: number;
   author: string;
+  avatar?: string;
   body: string;
   updatedAt: number;
   mine: boolean;
@@ -57,7 +58,7 @@ export interface Ticket {
   seat: Seat | null;
 }
 export interface Session {
-  user: { name: string; role: AccountRole } | null;
+  user: { name: string; role: AccountRole; avatar?: string } | null;
   tickets: Ticket[];
   ratings: Rating[];
   savedConcerts?: SavedConcert[];

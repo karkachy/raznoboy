@@ -201,6 +201,11 @@ test('TC-01 — гость регистрируется, покупает бил
   const ticket = page.getByRole('listitem').filter({ hasText: 'Machine Girl' });
   await expect(ticket.getByText(ticketLabel, { exact: true })).toBeVisible();
   await expect(ticket.getByText('Ряд 3, место 6', { exact: true })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await ticket.getByRole('link', { name: 'Скачать PDF' }).click();
+  const pdf = await download;
+  expect(pdf.suggestedFilename()).toMatch(/^RZ-\d+\.pdf$/);
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
   const second = await page.context().newPage();
   await second.goto('/events/machine/checkout');
   await expect(second.getByRole('button', { name: 'Ряд 3, место 6, занято', exact: true })).toBeDisabled();
@@ -299,6 +304,19 @@ test('TC-02 — поиск и фильтры на мобильном экран�
   await expect(page).toHaveURL(/\/events\/witcher#rating$/);
   const rating = page.locator('#rating');
   await expect(rating.getByText('4,8 / 5')).toBeVisible();
+  const foil = rating.locator('.af-star-foil').first();
+  const face = rating.locator('.af-star-face').first();
+  await expect(foil).toBeVisible();
+  expect(await foil.evaluate(el => getComputedStyle(el, '::after').backgroundBlendMode)).toBe('normal');
+  await rating.getByRole('radio', { name: '5 из 5' }).check();
+  await expect(face).toHaveCSS('background-color', 'rgb(214, 251, 99)');
+  const first = rating.getByRole('radio', { name: '1 из 5' });
+  await first.check();
+  await expect(face).toHaveCSS('background-color', 'rgb(255, 86, 100)');
+  await expect(rating.locator('.af-rating-star').first()).toHaveCSS('color', 'rgb(214, 251, 99)');
+  await first.click();
+  await expect(foil).toBeVisible();
+  await expect(rating.locator('.af-filled')).toHaveCount(0);
   await rating.getByRole('radio', { name: '2 из 5' }).check();
   await rating.getByRole('button', { name: 'Сохранить оценку' }).click();
   await expect(rating.getByText('4,5 / 5')).toBeVisible();
@@ -321,6 +339,16 @@ test('отзывы — после входа можно опубликовать
   await page.getByLabel('Пароль').fill(password);
   await page.getByRole('button', { name: 'Создать аккаунт' }).click();
   await expect(page).toHaveURL(/\/events\/witcher#reviews$/);
+
+  await page.goto('/profile');
+  const profile = page.getByRole('dialog', { name: 'Профиль' });
+  await expect(profile.getByRole('button', { name: 'Добавить аватар' })).toBeVisible();
+  await profile.locator('input[type=file]').setInputFiles('public/art/header-lava-poster.jpg');
+  const profileAvatar = profile.locator('.af-avatar img');
+  await expect(profileAvatar).toBeVisible();
+  await expect.poll(() => profileAvatar.evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([160, 160]);
+  const avatarSource = await profileAvatar.getAttribute('src');
+  await page.goto('/events/witcher#reviews');
 
   await reviews.getByRole('button', { name: 'Написать отзыв' }).click();
   const field = reviews.getByRole('textbox', { name: 'Ваш отзыв' });
@@ -347,6 +375,7 @@ test('отзывы — после входа можно опубликовать
     await guest.goto(clientOrigin + '/events/witcher#reviews');
     const publicReviews = guest.getByRole('region', { name: 'Отзывы' });
     await expect(publicReviews.getByText(body, { exact: true })).toBeVisible();
+    await expect(publicReviews.locator('.af-avatar img')).toHaveAttribute('src', avatarSource);
     await expect(publicReviews.getByRole('img', { name: 'Оценка 4 из 5' })).toBeVisible();
     await expect(publicReviews.getByRole('button', { name: 'Редактировать отзыв' })).toHaveCount(0);
   } finally {

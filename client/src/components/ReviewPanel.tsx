@@ -5,6 +5,7 @@ import { useSession } from '../auth/SessionContext';
 import { paths, signInFor } from '../routes/paths';
 import type { Review } from '../types';
 import { StarPicker, Stars } from './Stars';
+import { Avatar } from './Avatar';
 
 const maxLength = 1000;
 const reviewDate = new Intl.DateTimeFormat('ru-RU', {
@@ -157,6 +158,7 @@ export function ReviewPanel({ eventId }: { eventId: string }) {
                 return (
                   <li key={review.id}>
                     <div className="af-review-meta">
+                      <Avatar name={review.author} image={review.avatar} />
                       <strong>{review.author}</strong>
                       {score !== null && <Stars score={score} label={'Оценка ' + score + ' из 5'} />}
                       <time dateTime={new Date(review.updatedAt).toISOString()}>

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorText } from '../api';
 import { statusLabels } from '../components/StaffWorkspace';
 import { paths } from '../routes/paths';
 import type { Submission, SubmissionContent } from '../types';
-import { genres } from '../utils/concerts';
+import { dateLabel, genres } from '../utils/concerts';
 
 const empty: SubmissionContent = {
   title: '', artist: '', genre: '', kind: '', city: '', place: '', date: '', time: '', desc: '', cover: '', source: '',
@@ -21,6 +21,7 @@ const fields = [
   { field: 'source', label: 'HTTPS-ссылка на страницу организатора', max: 1200, type: 'url' },
 ] as const;
 type Editor = { entry?: Submission; content: SubmissionContent };
+type Field = (typeof fields)[number];
 
 export function ArtistPage() {
   const [rows, setRows] = useState<Submission[] | null>(null);
@@ -29,6 +30,13 @@ export function ArtistPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const editorTitle = useRef<HTMLHeadingElement>(null);
+  const moveFocus = useRef(false);
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    editorTitle.current?.focus();
+  }, [editor]);
   useEffect(() => {
     let active = true;
     api.artistEvents()
@@ -38,8 +46,11 @@ export function ArtistPage() {
   }, [attempt]);
 
   function open(entry?: Submission) {
+    if (entry && entry.id === editor?.entry?.id) return;
+    if (!canLeaveEditor()) return;
     setError('');
     setNotice('');
+    moveFocus.current = true;
     setEditor({ entry, content: entry?.content ?? empty });
   }
 
@@ -52,8 +63,34 @@ export function ArtistPage() {
     setEditor((current) => current && { ...current, content: { ...current.content, [field]: value } });
   }
 
-  const modified = Boolean(editor && (!editor.entry ||
-    (Object.keys(empty) as (keyof SubmissionContent)[]).some((key) => editor.content[key] !== editor.entry?.content[key])));
+  const dirty = Boolean(editor && (Object.keys(empty) as (keyof SubmissionContent)[])
+    .some((key) => editor.content[key] !== (editor.entry?.content ?? empty)[key]));
+  const modified = Boolean(editor && (!editor.entry || dirty));
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  function canLeaveEditor() {
+    return !dirty || window.confirm('Несохранённые изменения будут потеряны. Продолжить?');
+  }
+
+  function renderField(definition: Field) {
+    const { field, label } = definition;
+    return (
+      <label key={field}>
+        {label}
+        <input name={field} type={'type' in definition ? definition.type : 'text'}
+          maxLength={'max' in definition ? definition.max : undefined}
+          value={editor?.content[field] ?? ''} onChange={(event) => edit(field, event.target.value)} />
+      </label>
+    );
+  }
 
   async function save(submit: boolean) {
     if (!editor || busy) return;
@@ -78,14 +115,13 @@ export function ArtistPage() {
   }
 
   return (
-    <div className="af-staff-grid">
+    <div className="af-staff-grid af-artist-workspace">
       <section className="af-staff-list" aria-label="Список моих концертов">
-        <button type="button" className="af-staff-button" disabled={busy || !rows} onClick={() => open()}>Новая афиша</button>
+        <button type="button" className="af-cta" disabled={busy || !rows} onClick={() => open()}>Новая афиша</button>
         <div className="af-staff-feedback">
-          {error && <p role="alert">{error}</p>}
-          {notice && <p role="status">{notice}</p>}
           {!rows && !error && <p role="status">Загружаем концерты…</p>}
           <button type="button" className="af-text-button" disabled={busy} onClick={() => {
+            if (!canLeaveEditor()) return;
             setError('');
             setNotice('');
             setAttempt((n) => n + 1);
@@ -106,50 +142,87 @@ export function ArtistPage() {
           ))}
         </ul>
       </section>
-      {editor && (
-        <section className="af-staff-detail">
-          <h2>{editor.entry?.content.title || 'Новая афиша'}</h2>
-          {editor.entry && <p className="af-staff-status">{statusLabels[editor.entry.status]}</p>}
-          {editor.entry?.comment && <p className="af-staff-note">Замечание · {editor.entry.comment}</p>}
-          {editor.entry?.hasPublication && <Link to={paths.event(editor.entry.id)}>Открыть опубликованную афишу</Link>}
-          <form className="af-staff-editor" noValidate onSubmit={(event) => { event.preventDefault(); void save(false); }}>
-            <fieldset disabled={busy || editor.entry?.status === 'pending'}>
-              {fields.map((definition) => {
-                const { field, label } = definition;
-                return (
-                  <label key={field}>
-                    {label}
-                    <input name={field} type={'type' in definition ? definition.type : 'text'}
-                      maxLength={'max' in definition ? definition.max : undefined}
-                      value={editor.content[field]} onChange={(event) => edit(field, event.target.value)} />
+      <section className="af-staff-detail">
+        {(error || notice) && (
+          <div className="af-staff-feedback af-work-feedback">
+            {error && <p role="alert">{error}</p>}
+            {notice && <p role="status">{notice}</p>}
+          </div>
+        )}
+        {!editor ? (
+          <p className="af-review-placeholder af-muted">
+            {rows?.length ? 'Выберите афишу из списка или создайте новую.' : 'Создайте афишу, чтобы начать работу.'}
+          </p>
+        ) : (
+          <>
+            <header className="af-artist-heading">
+              <h2 ref={editorTitle} tabIndex={-1}>{editor.entry?.content.title || 'Новая афиша'}</h2>
+              {editor.entry && <p className="af-work-role">{statusLabels[editor.entry.status]}</p>}
+              {dirty && <p className="af-muted">Есть несохранённые изменения</p>}
+            </header>
+            {editor.entry?.comment && <p className="af-staff-note af-work-feedback">Замечание · {editor.entry.comment}</p>}
+            {editor.entry?.status === 'pending' ? (
+              <PendingPreview key={editor.content.cover} content={editor.content} />
+            ) : (
+              <form className="af-staff-editor" noValidate onSubmit={(event) => { event.preventDefault(); void save(false); }}>
+                <fieldset disabled={busy}>
+                  <legend>О концерте</legend>
+                  {fields.slice(0, 3).map(renderField)}
+                  <label>
+                    Музыкальное направление
+                    <select name="genre" value={editor.content.genre} onChange={(event) => edit('genre', event.target.value)}>
+                      <option value="">Выберите направление</option>
+                      {Object.entries(genres).filter(([id]) => id !== 'all').map(([id, label]) => (
+                        <option value={id} key={id}>{label}</option>
+                      ))}
+                    </select>
                   </label>
-                );
-              })}
-              <label>
-                Музыкальное направление
-                <select name="genre" value={editor.content.genre} onChange={(event) => edit('genre', event.target.value)}>
-                  <option value="">Выберите направление</option>
-                  {Object.entries(genres).filter(([id]) => id !== 'all').map(([id, label]) => (
-                    <option value={id} key={id}>{label}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="af-staff-span">
-                Описание
-                <textarea name="desc" rows={5} maxLength={2500} value={editor.content.desc}
-                  onChange={(event) => edit('desc', event.target.value)} />
-              </label>
-            </fieldset>
-            {editor.entry?.status !== 'pending' && (
-              <div className="af-staff-actions">
-                <button type="submit" disabled={busy || !modified}>Сохранить черновик</button>
-                <button type="button" disabled={busy || (editor.entry?.status === 'published' && !modified)}
-                  onClick={() => void save(true)}>Отправить на проверку</button>
-              </div>
+                </fieldset>
+                <fieldset disabled={busy}>
+                  <legend>Место и время</legend>
+                  {fields.slice(3, 7).map(renderField)}
+                </fieldset>
+                <fieldset disabled={busy}>
+                  <legend>Материалы</legend>
+                  {fields.slice(7).map(renderField)}
+                  <label className="af-staff-span">
+                    Описание
+                    <textarea name="desc" rows={5} maxLength={2500} value={editor.content.desc}
+                      onChange={(event) => edit('desc', event.target.value)} />
+                  </label>
+                </fieldset>
+                <div className="af-staff-actions af-artist-actions">
+                  <button type="submit" disabled={busy || !modified}>Сохранить черновик</button>
+                  <button type="button" className="af-cta" disabled={busy || (editor.entry?.status === 'published' && !modified)}
+                    onClick={() => void save(true)}>Отправить на проверку</button>
+                </div>
+              </form>
             )}
-          </form>
-        </section>
-      )}
+            {editor.entry?.hasPublication && <Link to={paths.event(editor.entry.id)}>Открыть опубликованную афишу</Link>}
+          </>
+        )}
+      </section>
     </div>
+  );
+}
+
+function PendingPreview({ content }: { content: SubmissionContent }) {
+  const [coverFailed, setCoverFailed] = useState(false);
+  return (
+    <>
+      <p className="af-muted">Афиша отправлена. Редактирование снова станет доступно после решения.</p>
+      <div className="af-staff-preview">
+        {coverFailed ? <p className="af-muted">Обложка недоступна.</p> : (
+          <img src={content.cover} alt="" referrerPolicy="no-referrer" onError={() => setCoverFailed(true)} />
+        )}
+        <div>
+          <p>{content.artist} · {content.kind}</p>
+          <p>{dateLabel(content)} · {content.time}</p>
+          <p>{content.city} · {content.place}</p>
+          <a href={content.source} target="_blank" rel="noreferrer">Страница организатора</a>
+        </div>
+      </div>
+      <p className="af-staff-description">{content.desc}</p>
+    </>
   );
 }

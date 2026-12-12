@@ -19,7 +19,7 @@ async function request<T>(path: string, method = 'GET', body?: object): Promise<
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') {
     headers['X-Afisha-Request'] = '1';
-    headers['Content-Type'] = 'application/json';
+    headers['Content-Type'] = body instanceof Blob ? body.type : 'application/json';
   }
   let response: Response;
   try {
@@ -28,7 +28,7 @@ async function request<T>(path: string, method = 'GET', body?: object): Promise<
       headers,
       // Cookie сессии отправляется и на другой порт.
       credentials: 'include',
-      body: JSON.stringify(body),
+      body: body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
     // fetch падает только без ответа сервера: нет сети или сервер не запущен.
@@ -66,6 +66,8 @@ export const api = {
   buy: (id: string, requestId: string, seat: Seat) =>
     request<Session>('/tickets/' + encodeURIComponent(id), 'POST', { requestId, seat }),
   rename: (name: string) => request<Session>('/account', 'PATCH', { name }),
+  setAvatar: (image: Blob) => request<Session>('/account/avatar', 'PUT', image),
+  removeAvatar: () => request<Session>('/account/avatar', 'DELETE'),
   returnTicket: (number: number) => request<Session>('/tickets/' + number, 'DELETE'),
   unrate: (id: string) => request<Session>('/ratings/' + encodeURIComponent(id), 'DELETE'),
   reviews: (id: string) => request<Review[]>('/reviews/' + encodeURIComponent(id)),

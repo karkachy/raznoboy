@@ -49,8 +49,13 @@ export function SupportPanel({ queue = false }: { queue?: boolean }) {
       setBody('');
       setReply('');
       setClosed(false);
+      setThread(null);
       refresh();
-      setThread(await api.supportThread(false, id));
+      try {
+        setThread(await api.supportThread(false, id));
+      } catch {
+        setError('Обращение № ' + id + ' создано. Не удалось загрузить переписку. Откройте обращение в списке.');
+      }
     });
   }
 

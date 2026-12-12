@@ -137,3 +137,66 @@ it('удаление отзыва отправляет DELETE без текст�
     method: 'DELETE', credentials: 'include', body: undefined,
   }));
 });
+
+it('загружает аватар как JPEG без преобразования в JSON', async () => {
+  const image = new Blob(['jpeg'], { type: 'image/jpeg' });
+  const session = { user: { name: 'Аня', avatar: 'new-image' }, tickets: [], ratings: [] };
+  const fetch = mockJson(session);
+  await expect(api.setAvatar(image)).resolves.toEqual(session);
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(API_URL + '/account/avatar', expect.objectContaining({
+    method: 'PUT', credentials: 'include',
+    headers: expect.objectContaining({ 'Content-Type': 'image/jpeg', 'X-Afisha-Request': '1' }),
+  }));
+  expect(fetch.mock.calls[0][1].body).toBe(image);
+});
+
+it('удаляет аватар без отправки файла и возвращает обновлённый профиль', async () => {
+  const session = { user: { name: 'Аня' }, tickets: [], ratings: [] };
+  const fetch = mockJson(session);
+  await expect(api.removeAvatar()).resolves.toEqual(session);
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(API_URL + '/account/avatar', expect.objectContaining({
+    method: 'DELETE', body: undefined,
+  }));
+});
+
+it('запрашивает открытые личные обращения и закрытые обращения очереди по разным адресам', async () => {
+  const fetch = vi.fn().mockImplementation(async () => Response.json([]));
+  vi.stubGlobal('fetch', fetch);
+  await api.supportThreads(false, false);
+  await api.supportThreads(true, true);
+  expect(fetch.mock.calls.map(([url, options]) => [url, options.method])).toEqual([
+    [API_URL + '/support/mine?closed=false', 'GET'],
+    [API_URL + '/support/queue?closed=true', 'GET'],
+  ]);
+});
+
+it('передаёт тему и сообщение при создании обращения и получает его номер', async () => {
+  const fetch = mockJson({ id: 17 }, 201);
+  await expect(api.createSupportThread('Билет', 'Где PDF?')).resolves.toEqual({ id: 17 });
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(API_URL + '/support/mine', expect.objectContaining({
+    method: 'POST', body: JSON.stringify({ subject: 'Билет', body: 'Где PDF?' }),
+  }));
+});
+
+it.each([['mine', false], ['queue', true]])('читает переписку и отправляет ответ через /support/%s', async (section, queue) => {
+  const thread = { id: 17, subject: 'Билет', replies: [] };
+  const reply = { id: 1, body: 'Ответ', staff: Number(queue) };
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json(thread))
+    .mockResolvedValueOnce(Response.json({ ...thread, replies: [reply] }, { status: 201 }));
+  vi.stubGlobal('fetch', fetch);
+  const url = API_URL + '/support/' + section + '/17';
+  await expect(api.supportThread(queue, 17)).resolves.toEqual(thread);
+  await expect(api.replyToSupportThread(queue, 17, reply.body)).resolves.toEqual({ ...thread, replies: [reply] });
+  expect(fetch.mock.calls).toEqual([
+    [url, expect.objectContaining({ method: 'GET' })],
+    [url + '/replies', expect.objectContaining({ method: 'POST', body: JSON.stringify({ body: reply.body }) })],
+  ]);
+});
+
+it('закрывает обращение через очередь поддержки и возвращает его новый статус', async () => {
+  const fetch = mockJson({ id: 17, closed: 1 });
+  await expect(api.closeSupportThread(17)).resolves.toEqual({ id: 17, closed: 1 });
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(API_URL + '/support/queue/17/close', expect.objectContaining({
+    method: 'POST', body: '{}',
+  }));
+});

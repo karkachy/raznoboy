@@ -26,6 +26,7 @@ before(async () => {
   directory = await mkdtemp(path.join(tempRoot, 'raznoboy-selenium-'));
   await mkdir(output, { recursive: true });
   vite = await createServer({
+    cacheDir: path.join(directory, 'vite'),
     define: { 'import.meta.env.VITE_API_URL': '"/api"' },
     server: { port: 0, host: 'localhost', hmr: false, strictPort: false },
     plugins: [{
@@ -98,6 +99,7 @@ async function reload() {
 afterEach(async (context) => {
   if (!driver) return;
   await collectCoverage();
+  if (context.passed) evidence.push(context.name.split(' ')[0]);
   if (context.error) {
     const safeName = context.name.replace(/[^A-Z0-9-]+/gi, '_');
     await writeFile(path.join(output, safeName + '.png'), await driver.takeScreenshot(), 'base64');
@@ -114,7 +116,7 @@ after(async () => {
       await mkdir('coverage', { recursive: true });
       const sourceCoverage = await createSourceMapStore().transformCoverage(coverage);
       await writeFile('coverage/selenium-coverage.json', JSON.stringify(sourceCoverage.toJSON()));
-      await writeFile(path.join(output, 'passed.json'), JSON.stringify(evidence, null, 2));
+      await writeFile(path.join(output, 'passed.json'), JSON.stringify(evidence.sort(), null, 2));
     } finally {
       if (directory && path.dirname(path.resolve(directory)) === tempRoot &&
         path.basename(directory).startsWith('raznoboy-selenium-')) {
@@ -244,9 +246,10 @@ test('SEL-07 — доступ к кабинетам, выдача роли, со
 
   unavailable = (method, route) => method === 'GET' && route === '/api/admin/submissions';
   await login(adminEmail, '/admin');
+  await switchTab('Заявки');
   await contains('.af-staff [role=alert]', 'Временный сбой');
   unavailable = null;
-  await click('.af-staff-feedback button');
+  await click('.af-review-toolbar button');
   await contains('.af-staff-list li', 'Концерт Selenium');
   await click('.af-staff-list li button');
   await (await textButton('.af-staff-actions button', 'Опубликовать')).click();
@@ -263,6 +266,10 @@ test('SEL-07 — доступ к кабинетам, выдача роли, со
   await searchAccount(artistEmail);
   await click('.af-staff-account button');
   await contains('.af-staff-accounts [role=status]', 'Роль артиста снята.');
+  await (await textButton('.af-admin-role-actions button', 'Выдать роль сотрудника поддержки')).click();
+  await contains('.af-staff-accounts [role=status]', 'Роль сотрудника поддержки выдана.');
+  await (await textButton('.af-admin-role-actions button', 'Снять роль сотрудника поддержки')).click();
+  await contains('.af-staff-accounts [role=status]', 'Роль сотрудника поддержки снята.');
 });
 
 test('SEL-01 — каталог, переключение афиши и галерея на мобильной ширине', async () => {
@@ -270,6 +277,12 @@ test('SEL-01 — каталог, переключение афиши и гале
   await open('/');
   await element('.af-card');
   const headline = '#af-feature .af-spot-copy[aria-hidden=false] h2';
+  const city = await (await element('.af-city')).getRect();
+  const search = await (await element('.af-search-prompt')).getRect();
+  assert.ok(search.y >= city.y + city.height, 'Подсказка поиска должна быть ниже выбора города');
+  const poster = await (await element('#af-spot-cover')).getRect();
+  const title = await (await element(headline)).getRect();
+  assert.ok(title.y >= poster.y + poster.height, 'На телефоне название должно идти под обложкой');
   const hit = await (await element(headline)).getText();
   await click('[aria-label="Следующее событие"]');
   await driver.wait(async () => (await (await element(headline)).getText()) !== hit, waitMs);
@@ -291,11 +304,14 @@ test('SEL-01 — каталог, переключение афиши и гале
   await click('[aria-label="Следующий слайд"]');
   await element('.af-gallery-stage img');
   await click('[aria-label="Предыдущий слайд"]');
-  evidence.push('SEL-01');
 }, { timeout: 40000 });
 
 test('SEL-02 — регистрация, оформление, восстановление билета и клавиатурный возврат', async () => {
-  await open('/events/machine/checkout');
+  await open('/events/machine');
+  const gallery = await (await element('.af-gallery')).getRect();
+  const ticket = await (await element('#bookmark .af-ticket-link')).getRect();
+  assert.ok(ticket.y >= gallery.y + gallery.height, 'На ПК покупка должна быть под галереей');
+  await click('#bookmark .af-ticket-link');
   await contains('.af-modal h2', 'Вход');
   await click('.af-modal a[href^="/register"]');
   await submitAuth(randomUUID() + '@example.org', 'Покупатель');
@@ -323,7 +339,6 @@ test('SEL-02 — регистрация, оформление, восстано�
 
   await open('/events/machine/checkout');
   await element('.af-seat[aria-label="Ряд 3, место 6"]');
-  evidence.push('SEL-02');
 }, { timeout: 40000 });
 
 test('SEL-03 — вход и профиль во время сбоя каталога, повтор загрузки карточки', async () => {
@@ -342,7 +357,6 @@ test('SEL-03 — вход и профиль во время сбоя катал�
   unavailable = null;
   await click('.af-modal button.af-text-button');
   await contains('.af-modal h2', 'Machine Girl');
-  evidence.push('SEL-03');
 }, { timeout: 40000 });
 
 test('SEL-04 — персональная оценка, публикация, изменение и удаление отзыва', async () => {
@@ -377,7 +391,6 @@ test('SEL-04 — персональная оценка, публикация, и
   await (await textButton('#reviews button', 'Удалить отзыв')).click();
   await (await textButton('#reviews button', 'Да, удалить')).click();
   await contains('#reviews', 'Пока отзывов нет.');
-  evidence.push('SEL-04');
 }, { timeout: 40000 });
 
 test('SEL-05 — повтор загрузки зала и изменение имени в профиле', async () => {
@@ -392,7 +405,6 @@ test('SEL-05 — повтор загрузки зала и изменение и
   unavailable = null;
   await (await textButton('.af-modal button', 'Повторить загрузку схемы')).click();
   await element('.af-seat[aria-label="Ряд 1, место 1"]');
-  evidence.push('SEL-05');
 }, { timeout: 40000 });
 
 test('SEL-06 — оформление билета в WebView без crypto.randomUUID', async () => {
@@ -405,8 +417,85 @@ test('SEL-06 — оформление билета в WebView без crypto.rand
     await click('.af-seat[aria-label="Ряд 2, место 5"]');
     await (await textButton('.af-modal button', 'Подтвердить покупку')).click();
     await contains('.af-profile-tickets', 'Ряд 2, место 5');
-    evidence.push('SEL-06');
   } finally {
     await driver.sendAndGetDevToolsCommand('Page.removeScriptToEvaluateOnNewDocument', command);
   }
 }, { timeout: 25000 });
+
+test('SEL-08 — зритель создаёт обращение, сотрудник отвечает и закрывает, зритель читает архив', async () => {
+  const owner = await register('Зритель');
+  const panel = '.af-support-panel';
+  const topic = 'Где скачать билет?';
+  const answer = 'Откройте Мои билеты в профиле.';
+  const mine = '.af-profile-help details:first-child summary';
+  await click(mine);
+  await contains(panel, 'Обращений нет.');
+  await fill(panel + ' input', 'Билет');
+  await fill(panel + ' textarea', topic);
+  await click(panel + ' form button');
+  await contains('.af-support-thread', topic);
+  assert.equal((await driver.findElements(by('.af-profile-help summary'))).length, 1);
+
+  await (await textButton('.af-profile-controls button', 'Выйти')).click();
+  await element('.af-account[aria-label="Войти"]');
+  const worker = await register('Сотрудник');
+  const { accountByEmail, setAccountRole } = await import('../../../../Server/db/accounts.js');
+  setAccountRole(accountByEmail(worker).id, 'support');
+  await reload();
+  await click('.af-profile-help details:nth-child(2) summary');
+  await click(panel + ' li button');
+  await contains('.af-support-thread', topic);
+  await fill('.af-support-thread textarea', answer);
+  await click('.af-support-thread form button');
+  await contains('.af-support-thread .af-support-message', answer);
+  await (await textButton('.af-support-thread button', 'Закрыть обращение')).click();
+  await contains('.af-support-thread', 'Закрыто');
+  await contains(panel, 'Обращений нет.');
+
+  await (await textButton('.af-profile-controls button', 'Выйти')).click();
+  await element('.af-account[aria-label="Войти"]');
+  await open('/login');
+  await submitAuth(owner);
+  await click(mine);
+  await contains(panel, 'Обращений нет.');
+  await click(panel + ' option[value=closed]');
+  await click(panel + ' li button');
+  await contains('.af-support-thread', 'Закрыто');
+  await contains('.af-support-thread strong', 'Поддержка');
+  await contains('.af-support-thread .af-support-message', answer);
+  assert.equal((await driver.findElements(by('.af-support-thread textarea'))).length, 0);
+}, { timeout: 40000 });
+
+test('SEL-09 — загрузка, замена и удаление аватара в мобильном профиле', async () => {
+  await driver.manage().window().setRect({ width: 390, height: 844 });
+  await register('Анна');
+  const file = by('.af-profile-avatar-editor input[type=file]');
+  const avatar = '.af-profile-identity .af-avatar';
+  async function upload(filename) {
+    await (await driver.findElement(file)).sendKeys(path.resolve('public/art', filename));
+  }
+  async function loadedImage(previous) {
+    return driver.wait(async () => {
+      const image = await element(avatar + ' img');
+      const src = await image.getAttribute('src');
+      if (src === previous || !(await image.getProperty('complete'))) return false;
+      assert.equal(await image.getProperty('naturalWidth'), 160);
+      assert.equal(await image.getProperty('naturalHeight'), 160);
+      return src;
+    }, waitMs, 'Загрузка аватара 160 × 160');
+  }
+
+  await contains(avatar, 'А');
+  await upload('calendar-stamp.png');
+  const first = await loadedImage();
+  await reload();
+  assert.equal(await loadedImage(), first);
+  await upload('header-lava-poster.jpg');
+  const second = await loadedImage(first);
+  assert.notEqual(second, first);
+  await (await textButton('.af-profile-avatar-editor button', 'Удалить аватар')).click();
+  await contains(avatar, 'А');
+  await reload();
+  await contains(avatar, 'А');
+  assert.equal((await driver.findElements(by(avatar + ' img'))).length, 0);
+}, { timeout: 30000 });

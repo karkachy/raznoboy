@@ -53,6 +53,7 @@ function ConcertDetails({ event }: { event: Concert }) {
   return (
     <PageDialog
       title={event.title}
+      className="af-concert-dialog"
       monochromeBackground
       backdrop={
         <div className="af-dialog-wash" aria-hidden="true">

@@ -203,10 +203,14 @@ export function AfishaPage() {
         )}
       </main>
       <footer className="af-wrap af-footer">
-        <div className="af-logo-stage">
+        <div className="af-logo-stage" role="img" aria-label="Вышитый знак афиши">
           <div className="af-logo-turn">
-            <img className="af-logo-front" src="/art/brand-logo.webp" alt="Разнобой" width={540} height={248} />
-            <img className="af-logo-back" src="/art/brand-logo.webp" alt="" aria-hidden="true" width={540} height={248} />
+            <div className="af-logo-face af-logo-front">
+              <img src="/art/gig-embroidered.png" alt="" width={640} height={379} />
+            </div>
+            <div className="af-logo-face af-logo-back">
+              <img src="/art/gig-embroidered.png" alt="" width={640} height={379} />
+            </div>
           </div>
         </div>
         <span>Афиши и фотографии со страниц организаторов.</span>

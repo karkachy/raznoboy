@@ -3,10 +3,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useRef, type ReactNode } from 'react';
 import { paths } from '../routes/paths';
 
-export function PageDialog({ title, children, backdrop, monochromeBackground = false }: {
+export function PageDialog({ title, children, backdrop, className, monochromeBackground = false }: {
   title: string;
   children: ReactNode;
   backdrop?: ReactNode;
+  className?: string;
   monochromeBackground?: boolean;
 }) {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export function PageDialog({ title, children, backdrop, monochromeBackground = f
       <Dialog.Portal container={document.getElementById('dialog-root')!}>
         <Dialog.Overlay className={monochromeBackground ? 'af-overlay af-overlay-monochrome' : 'af-overlay'} />
         <Dialog.Content
-          className="af-modal"
+          className={className ? 'af-modal ' + className : 'af-modal'}
           aria-describedby={undefined}
           onCloseAutoFocus={(e) => {
             e.preventDefault();

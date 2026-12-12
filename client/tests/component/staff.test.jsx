@@ -46,6 +46,7 @@ it('после конфликта решения обновляет очеред
     .mockRejectedValue(new ApiError(409, 'Заявка уже изменилась.'));
   open('/admin', 'admin');
 
+  await user.click(await screen.findByRole('button', { name: 'Заявки' }));
   await user.click(await screen.findByRole('button', { name: /The Witcher in Concert/ }));
   await user.click(screen.getByRole('button', { name: 'Опубликовать', exact: true }));
   await user.click(screen.getByRole('button', { name: 'Подтвердить публикацию' }));
@@ -56,6 +57,28 @@ it('после конфликта решения обновляет очеред
   expect(queue.mock.calls).toEqual([[false], [false]]);
   expect(screen.queryByRole('heading', { name: submission.content.title })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Подтвердить публикацию' })).toBeNull();
+});
+
+it('после публикации открывает следующую заявку с чистым полем замечания', async () => {
+  const user = userEvent.setup();
+  const next = {
+    ...submission, id: 'next-concert',
+    content: { ...submission.content, title: 'Следующий концерт' },
+  };
+  vi.spyOn(api, 'submissions').mockResolvedValueOnce([submission, next]).mockResolvedValue([next]);
+  vi.spyOn(api, 'decideSubmission').mockResolvedValue({ status: 'published' });
+  open('/admin', 'admin');
+
+  await user.click(await screen.findByRole('button', { name: 'Заявки' }));
+  await user.click(await screen.findByRole('button', { name: /The Witcher in Concert/ }));
+  await user.type(screen.getByRole('textbox', { name: 'Замечание для артиста' }), 'Черновик замечания');
+  await user.click(screen.getByRole('button', { name: 'Опубликовать', exact: true }));
+  await user.click(screen.getByRole('button', { name: 'Подтвердить публикацию' }));
+
+  const title = await screen.findByRole('heading', { name: 'Следующий концерт' });
+  expect(document.activeElement).toBe(title);
+  expect(screen.getByText('Афиша опубликована.')).toBeTruthy();
+  expect(screen.getByRole('textbox', { name: 'Замечание для артиста' }).value).toBe('');
 });
 
 it('оставляет введённый текст и прежнюю версию после сбоя сохранения черновика', async () => {
@@ -85,6 +108,25 @@ it('оставляет введённый текст и прежнюю верс�
     [draft.id, 3, { ...draft.content, desc: text }],
   ]);
   expect(saveButton.disabled).toBe(true);
+});
+
+it('защищает правки артиста при переключении и показывает отправленную афишу без формы', async () => {
+  const user = userEvent.setup();
+  const draft = { ...submission, status: 'draft' };
+  const pending = { ...submission, id: 'pending', content: { ...submission.content, title: 'Вторая афиша' } };
+  vi.spyOn(api, 'artistEvents').mockResolvedValue([draft, pending]);
+  const discard = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  open('/artist', 'artist');
+
+  await user.click(await screen.findByRole('button', { name: /The Witcher in Concert/ }));
+  const description = screen.getByRole('textbox', { name: 'Описание' });
+  await user.type(description, ' Новая строка');
+  await user.click(screen.getByRole('button', { name: /Вторая афиша/ }));
+  expect(description.value).toContain('Новая строка');
+  await user.click(screen.getByRole('button', { name: /Вторая афиша/ }));
+  expect(discard).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('textbox', { name: 'Описание' })).toBeNull();
+  expect(screen.getByText('Афиша отправлена. Редактирование снова станет доступно после решения.')).toBeTruthy();
 });
 
 it('оставляет текущую роль после сбоя API и меняет её после успешного повторного запроса', async () => {
