@@ -33,6 +33,15 @@ test('повтор подтверждения сохраняет номер, о�
   assert.deepEqual((await request('GET', '/session', { cookie: login.cookie })).data.tickets, second.data.tickets);
   const other = await register('other-buyer');
   assert.deepEqual((await request('GET', '/session', { cookie: other })).data.tickets, []);
+  const pdfPath = '/tickets/' + ticket.number + '/pdf';
+  await request('GET', pdfPath, { status: 401 });
+  await request('GET', pdfPath, { cookie: other, status: 404 });
+  const pdf = await fetch(baseUrl + pdfPath, { headers: { Cookie: login.cookie } });
+  assert.equal(pdf.status, 200);
+  assert.match(pdf.headers.get('Content-Type'), /^application\/pdf/);
+  assert.equal(pdf.headers.get('Content-Disposition')?.replaceAll('"', ''),
+    'attachment; filename=RZ-' + String(ticket.number).padStart(6, '0') + '.pdf');
+  assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
 });
 
 test('два зрителя не могут купить одно место, а возврат освобождает его для другой покупки', async () => {

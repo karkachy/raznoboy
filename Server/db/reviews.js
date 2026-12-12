@@ -3,12 +3,15 @@ import { saveRating } from './viewer.js';
 
 export function listReviews(eventId, accountId) {
   return db.prepare(
-    `SELECT r.Id AS id, a.Name AS author, r.Body AS body, r.UpdatedAt AS updatedAt,
+    `SELECT r.Id AS id, a.Name AS author, r.Body AS body, r.UpdatedAt AS updatedAt, av.ImageId AS avatar,
             r.AccountId IS ? AS mine, v.Score AS score
      FROM Reviews r JOIN Accounts a ON a.Id=r.AccountId
+     LEFT JOIN AccountAvatars av ON av.AccountId=a.Id
      LEFT JOIN Votes v ON v.ConcertId=r.ConcertId AND v.AccountId=r.AccountId
      WHERE r.ConcertId=? ORDER BY r.UpdatedAt DESC, r.Id DESC`,
-  ).all(accountId, eventId).map((review) => ({ ...review, mine: Boolean(review.mine) }));
+  ).all(accountId, eventId).map(({ avatar, ...review }) => ({
+    ...review, mine: Boolean(review.mine), ...(avatar && { avatar }),
+  }));
 }
 
 export function saveReview(eventId, accountId, body, score) {

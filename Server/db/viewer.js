@@ -26,8 +26,9 @@ export function snapshot(user) {
           seat: seatRow === null ? null : { row: seatRow, number: seatNumber },
         }))
     : [];
+  const avatar = user && db.prepare('SELECT ImageId FROM AccountAvatars WHERE AccountId=?').get(user.id);
   return {
-    user: user ? { name: user.name, role: user.role } : null,
+    user: user ? { name: user.name, role: user.role, ...(avatar && { avatar: avatar.ImageId }) } : null,
     ratings,
     tickets,
     savedConcerts: user ? listBookmarks(user.id) : [],
@@ -75,7 +76,10 @@ export function deleteRating(eventId, accountId) {
 }
 export function findTicket(number, accountId) {
   return db
-    .prepare('SELECT Number AS number, EventDate AS date FROM Tickets WHERE Number=? AND AccountId=?')
+    .prepare(`SELECT t.Number AS number, t.EventDate AS date, t.Title AS title, t.EventTime AS time,
+      t.City AS city, t.Place AS place, s.RowNumber AS seatRow, s.SeatNumber AS seatNumber
+      FROM Tickets t LEFT JOIN TicketSeats s ON s.TicketNumber=t.Number
+      WHERE t.Number=? AND t.AccountId=?`)
     .get(number, accountId);
 }
 export function deleteTicket(number, accountId) {

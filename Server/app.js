@@ -6,6 +6,7 @@ import { readSession } from './middleware/session.js';
 import { logRequests, writeLog } from './middleware/logger.js';
 import { allowClient } from './middleware/cors.js';
 import { authRoutes } from './routes/auth.js';
+import { avatarRoutes } from './routes/avatars.js';
 import { eventRoutes } from './routes/events.js';
 import { ticketRoutes } from './routes/tickets.js';
 import { ratingRoutes } from './routes/ratings.js';
@@ -26,6 +27,7 @@ app.use('/api', logRequests, allowClient, express.json({ limit: '16kb' }), cooki
   next();
 });
 app.use('/api', authRoutes);
+app.use('/api', avatarRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/ratings', ratingRoutes);
